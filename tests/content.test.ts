@@ -1,13 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const pageMocks = vi.hoisted(() => ({ getArticle: vi.fn() }));
+const pageMocks = vi.hoisted(() => ({
+  getArticle: vi.fn(),
+  resolveArticleParam: vi.fn(),
+}));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/content", () => ({
   getArticle: pageMocks.getArticle,
   getArticles: vi.fn(async () => []),
+  resolveArticleParam: pageMocks.resolveArticleParam,
+  articlePath: (a: { id: string; slug?: string | null }) =>
+    `/makaleler/${a.slug || a.id}`,
 }));
 vi.mock("next/navigation", () => ({
+  permanentRedirect: (url: string) => {
+    throw new Error(`NEXT_PERMANENT_REDIRECT:${url}`);
+  },
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -186,7 +195,56 @@ describe("makale detay sayfası (AC6, AC8)", () => {
   };
   const params = Promise.resolve({ id: "abc" });
 
-  beforeEach(() => pageMocks.getArticle.mockReset());
+  beforeEach(() => {
+    pageMocks.getArticle.mockReset();
+    pageMocks.resolveArticleParam.mockReset();
+    pageMocks.resolveArticleParam.mockImplementation(async (param: string) => ({
+      id: param,
+      slug: param,
+      redirectTo: null,
+    }));
+  });
+
+  it("eski Firestore id adresi slug adresine kalıcı yönlenir", async () => {
+    pageMocks.resolveArticleParam.mockResolvedValue({
+      id: "abc",
+      slug: "gercek-baslik",
+      redirectTo: "/makaleler/gercek-baslik",
+    });
+    pageMocks.getArticle.mockResolvedValue(article);
+
+    await expect(ArticleDetailPage({ params })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT:/makaleler/gercek-baslik",
+    );
+    await expect(generateMetadata({ params })).rejects.toThrow(
+      "NEXT_PERMANENT_REDIRECT:/makaleler/gercek-baslik",
+    );
+  });
+
+  it("bilinmeyen adres 404 verir", async () => {
+    pageMocks.resolveArticleParam.mockResolvedValue(null);
+    await expect(ArticleDetailPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("sayfa MedicalWebPage + Article + BreadcrumbList şemasını ve iletişim çağrısını verir", async () => {
+    pageMocks.getArticle.mockResolvedValue({ ...article, citations: ["Kaynak 1"] });
+    const el = (await ArticleDetailPage({ params })) as {
+      props: { schema: { "@graph": { "@type": string }[] }; contactCta: boolean; related: unknown[] };
+    };
+    expect(el.props.schema["@graph"].map((n) => n["@type"])).toEqual([
+      "MedicalWebPage",
+      "Article",
+      "BreadcrumbList",
+    ]);
+    expect(el.props.contactCta).toBe(true);
+    expect(el.props.related).toEqual([]);
+  });
+
+  it("açıklama metaDescription yoksa özetin kısaltmasından gelir", async () => {
+    pageMocks.getArticle.mockResolvedValue({ ...article, summary: "**Kalın** özet [bağlantı](https://x.com)" });
+    const json = JSON.stringify(await generateMetadata({ params }));
+    expect(json).toContain("Kalın özet bağlantı");
+  });
 
   it("getArticle null dönerse (bekleyen/reddedilen/gelecek) sayfa 404 verir", async () => {
     pageMocks.getArticle.mockResolvedValue(null);

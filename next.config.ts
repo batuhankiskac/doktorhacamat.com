@@ -46,6 +46,8 @@ const firebaseStoragePathname = storageBucket
   : "/v0/b/**";
 
 const nextConfig: NextConfig = {
+  // Sunucu teknolojisini "x-powered-by" başlığıyla duyurmaz.
+  poweredByHeader: false,
   // Üst dizindeki lockfile'ın Turbopack kökünü yanlış seçmesini önler.
   turbopack: {
     root: path.resolve(__dirname),
@@ -100,6 +102,13 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/hakkinda", destination: "/", permanent: true },
+      // www adresi tek kanonik alan adına (www'suz) yönlendirilir.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: `www.${siteData.brand.domain}` }],
+        destination: `https://${siteData.brand.domain}/:path*`,
+        permanent: true,
+      },
     ];
   },
 };

@@ -4,11 +4,9 @@ import Footer from "@/components/Footer";
 import MobileCtaBar from "@/components/MobileCtaBar";
 import MotionObserver from "@/components/motion/MotionObserver";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
-import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
-import siteData from "@/data/site.json";
 import { CONSENT_DEFAULT_SCRIPT } from "@/lib/consent";
-import { SITE_URL } from "@/lib/site";
+import { clinicSchema, jsonLd } from "@/lib/schema";
 import styles from "./layout.module.css";
 
 // Genel sayfalar ISR ile önceden üretilir ve en fazla 300 sn'de bir yenilenir.
@@ -17,32 +15,6 @@ import styles from "./layout.module.css";
 // RSC yanıtları next.config.ts içinde önbelleğe alınmaz; HTML yanıtları CDN'de
 // s-maxage süresince tutulabilir.
 export const revalidate = 300;
-
-// Klinik kaydı: işletme adı, adres, telefon ve sosyal hesaplar site.json /
-// contact.json dosyalarından gelir. Hekim, klinikte çalışan kişi olarak eklenir.
-const clinicSchema = {
-  "@context": "https://schema.org",
-  "@type": ["MedicalClinic", "MedicalBusiness"],
-  name: siteData.brand.siteName,
-  description: siteData.brand.shortDescription,
-  url: SITE_URL,
-  image: `${SITE_URL}/og.jpg`,
-  telephone: contactData.tel,
-  address: {
-    "@type": "PostalAddress",
-    ...contactData.addressParts,
-  },
-  employee: [
-    {
-      // employee kişi bekler; Physician schema.org'da kurum türüdür.
-      "@type": "Person",
-      name: bioData.name,
-      jobTitle: "İç Hastalıkları Uzmanı",
-      url: SITE_URL,
-    },
-  ],
-  sameAs: [contactData.social.instagram, contactData.social.youtube],
-};
 
 export default function SiteLayout({
   children,
@@ -57,7 +29,7 @@ export default function SiteLayout({
       </a>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(clinicSchema) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(clinicSchema) }}
       />
       <Header />
       {/* Gezinmede sayfa içeriği yumuşak geçişle değişir (globals.css: .page). */}
