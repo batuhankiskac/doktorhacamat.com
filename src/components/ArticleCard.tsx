@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import ArrowIcon from "@/components/ArrowIcon";
 import { formatDate } from "@/lib/format";
+import { effectivePublishedAt } from "@/lib/article-status";
 import buttonStyles from "@/styles/button.module.css";
 import type { ArticleSummary } from "@/types/content";
 import CardMedia from "./CardMedia";
@@ -21,6 +22,9 @@ export default function ArticleCard({
   index = 0,
   basePath = "/makaleler",
 }: ArticleCardProps) {
+  // Yayın tarihi (publishAt, yoksa createdAt).
+  const published = effectivePublishedAt(article);
+
   return (
     <article
       className={styles.card}
@@ -40,9 +44,9 @@ export default function ArticleCard({
             article.imageUrl ? styles.content : `${styles.content} ${styles.textOnly}`
           }
         >
-          {article.createdAt && (
-            <time className={styles.date} dateTime={article.createdAt}>
-              {formatDate(article.createdAt)}
+          {published && (
+            <time className={styles.date} dateTime={published}>
+              {formatDate(published)}
             </time>
           )}
           <h2 className={styles.title}>{article.title}</h2>
