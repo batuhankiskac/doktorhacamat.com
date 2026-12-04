@@ -22,7 +22,15 @@
   object-fit: cover;
   object-position: 53% 30%;
   filter: saturate(0.9) sepia(0.06);
-  animation: heroZoom 2400ms var(--ease-out) both;
+}
+
+/* The hero image is the LCP element. A 2.4 s full-bleed zoom kept the frame
+   changing on mobile (PageSpeed mobile: Speed Index 4.4 s, LCP render delay
+   ~2.1 s), so the zoom only runs on wide screens and when motion is allowed. */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .image {
+    animation: heroZoom 2400ms var(--ease-out) both;
+  }
 }
 
 /* Mürdüm ana renk tonu, mürekkep gradyanının altına karışır (ikinci katman). */
