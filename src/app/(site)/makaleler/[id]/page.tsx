@@ -80,7 +80,6 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       markdown={article.content}
       citations={article.citations}
       related={related}
-      contactCta
     />
   );
 }

@@ -1,4 +1,5 @@
 import contactData from "@/data/contact.json";
+import { whatsappHref } from "@/lib/contact-links";
 import styles from "./ContactActions.module.css";
 
 type ContactActionsProps = {
@@ -6,6 +7,8 @@ type ContactActionsProps = {
   compact?: boolean;
   // Koyu zemin (koyu bölüm, görsel) üzerinde kullanım.
   inverted?: boolean;
+  // WhatsApp mesajına eklenen konu (isteğe bağlı).
+  topic?: string;
 };
 
 // Telefon ve (varsa) WhatsApp bağlantıları. WhatsApp numarası yoksa gizlenir.
@@ -13,6 +16,7 @@ type ContactActionsProps = {
 export default function ContactActions({
   compact = false,
   inverted = false,
+  topic,
 }: ContactActionsProps = {}) {
   const phoneClass = compact
     ? inverted
@@ -53,7 +57,7 @@ export default function ContactActions({
       </a>
       {contactData.whatsapp && (
         <a
-          href={`https://wa.me/${contactData.whatsapp}`}
+          href={whatsappHref(topic)}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp üzerinden yaz (yeni sekmede açılır)"

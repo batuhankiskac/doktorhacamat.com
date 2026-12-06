@@ -226,7 +226,7 @@ describe("makale detay sayfası (AC6, AC8)", () => {
     await expect(ArticleDetailPage({ params })).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
-  it("sayfa MedicalWebPage + Article + BreadcrumbList şemasını ve iletişim çağrısını verir", async () => {
+  it("sayfa MedicalWebPage + Article + BreadcrumbList şemasını verir", async () => {
     pageMocks.getArticle.mockResolvedValue({ ...article, citations: ["Kaynak 1"] });
     const el = (await ArticleDetailPage({ params })) as {
       props: { schema: { "@graph": { "@type": string }[] }; contactCta: boolean; related: unknown[] };
@@ -236,7 +236,6 @@ describe("makale detay sayfası (AC6, AC8)", () => {
       "Article",
       "BreadcrumbList",
     ]);
-    expect(el.props.contactCta).toBe(true);
     expect(el.props.related).toEqual([]);
   });
 

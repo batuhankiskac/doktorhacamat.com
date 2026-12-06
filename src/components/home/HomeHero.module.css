@@ -58,13 +58,15 @@
     min-height: 0;
   }
 
+  /* Metin ve arama düğmeleri önce gelir; portre altta, üst kenarı zemine karışır. */
   .media {
     position: relative;
     inset: auto;
+    order: 2;
     aspect-ratio: 5 / 4;
-    max-height: 56svh;
+    max-height: 48svh;
     width: 100%;
-    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to top, #000 62%, transparent);
   }
 
   .overlay {
@@ -127,6 +129,21 @@
   gap: 0.75rem;
 }
 
+.textCta {
+  composes: link from "../../styles/button.module.css";
+  align-self: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  color: var(--color-on-dark);
+}
+
+.ctaNote {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+  line-height: 1.45;
+  color: rgb(var(--color-bg-rgb) / 78%);
+}
+
 /* Saat bilgisi: ince çerçeveli, yarı saydam cam çip. */
 .chip {
   display: inline-flex;
@@ -158,8 +175,27 @@
 /* Dar ekranda içerik portrenin hemen altından başlar. */
 @media (max-width: 899.98px) {
   .inner {
-    margin-top: -1.5rem;
-    padding-top: 0;
+    order: 1;
+    flex: none;
+    gap: 1.25rem;
+    padding-block: 1.25rem 0;
+  }
+
+  .eyebrow {
+    margin-bottom: 0.75rem;
+  }
+
+  .title {
+    margin-bottom: 0.9rem;
+  }
+
+  .subtitle {
+    margin-bottom: 1.25rem;
+  }
+
+  /* Telefon ve WhatsApp düğmeleri tam genişlikte, ilk ekranda görünür. */
+  .actions > a:not(.textCta) {
+    flex: 1 1 100%;
   }
 }
 
