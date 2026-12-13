@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SERVICES, SERVICES_INDEX, servicePath } from "@/data/services";
 import { getArticles, getVideos } from "@/lib/content";
 import { faydalar, FAYDALAR_PATH } from "@/lib/faydalar";
 import { SITE_URL } from "@/lib/site";
@@ -13,9 +14,18 @@ export const dynamic = "force-dynamic";
 
 type ChangeFrequency = MetadataRoute.Sitemap[number]["changeFrequency"];
 
-// Hizmetler sayfası bu sitede yoktur; /hakkinda kaldırılmıştır (ana sayfaya yönlenir).
+// Hizmet sayfaları repodaki statik veriden gelir (data/services); /hakkinda
+// kaldırılmıştır (ana sayfaya yönlenir).
 const staticRoutes: [string, ChangeFrequency, number][] = [
   ["", "weekly", 1],
+  [SERVICES_INDEX.path, "monthly", 0.9],
+  ...SERVICES.map(
+    (service): [string, ChangeFrequency, number] => [
+      servicePath(service.slug),
+      "monthly",
+      0.8,
+    ],
+  ),
   ["/makaleler", "weekly", 0.8],
   [FAYDALAR_PATH, "weekly", 0.8],
   ["/iletisim", "yearly", 0.6],

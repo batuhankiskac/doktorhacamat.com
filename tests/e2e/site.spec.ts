@@ -24,7 +24,7 @@ test("ana sayfa ve temel navigasyon erişilebilir", async ({
 test("public içerik sayfaları yükleniyor metnine bağımlı değil", async ({
   page,
 }) => {
-  for (const path of ["/faydalar", "/makaleler", "/videolar", "/iletisim"]) {
+  for (const path of ["/faydalar", "/hizmetler", "/makaleler", "/videolar", "/iletisim"]) {
     await page.goto(path);
     await expect(page.getByText("İçerik hazırlanıyor…")).toHaveCount(0);
     await expect(page.locator("main h1")).toBeVisible();
@@ -34,7 +34,7 @@ test("public içerik sayfaları yükleniyor metnine bağımlı değil", async ({
 test("kaldırılan rotalar 404 döner ve eski html adresleri ana sayfaya yönlenir", async ({
   request,
 }) => {
-  for (const path of ["/hizmetler", "/hakkinda"]) {
+  for (const path of ["/hakkinda"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(404);
   }

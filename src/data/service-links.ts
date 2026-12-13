@@ -3,7 +3,16 @@
 type Topic = { title: string; keywords?: string[] };
 export type ServiceLink = { href: string; title: string };
 
+// Sıra önemlidir: belirli bir duruma ait hizmet sayfaları (/hizmetler/...)
+// genel fayda sayfalarından (/faydalar/...) önce gelir. Durum eşleşmezse
+// eski fayda kuralları ve son olarak /faydalar geçerlidir.
 const RULES: (ServiceLink & { pattern: RegExp })[] = [
+  { pattern: /\bfibromiyalji|\bfibromyalji/, href: "/hizmetler/fibromiyaljide-hacamat", title: "Fibromiyaljide hacamat" },
+  { pattern: /\bmigren|\bbas agri|\bbasagri/, href: "/hizmetler/migren-ve-bas-agrisinda-hacamat", title: "Migren ve baş ağrısında hacamat" },
+  { pattern: /\bkarpal|\bel bilegi|\bel uyusma|\bmedian sinir/, href: "/hizmetler/karpal-tunel-sendromunda-hacamat", title: "Karpal tünel sendromunda hacamat" },
+  { pattern: /\bboyun(?!ca)|\bboyn(?:u|a|un|unda|undaki)\b|\bservikal/, href: "/hizmetler/boyun-agrisinda-hacamat", title: "Kronik boyun ağrısında hacamat" },
+  { pattern: /\bbel(?:de|deki|in|inde)?\b|\blomber|\bsiyatik/, href: "/hizmetler/bel-agrisinda-hacamat", title: "Bel ağrısında hacamat" },
+  { pattern: /\bdiz(?:ler|de|deki|in|e)?\b|\bgonartroz/, href: "/hizmetler/diz-osteoartritinde-hacamat", title: "Diz osteoartritinde hacamat" },
   { pattern: /agri|\bbel\b|boyun|migren|fibromiyalji|eklem|\bkas\b/, href: "/faydalar/agri", title: "Ağrı Yönetimi ve Tedavisi" },
   { pattern: /bagisiklik|immun|enfeksiyon|alerji/, href: "/faydalar/bagisiklik", title: "Bağışıklık Sistemi ve İmmünomodülasyon" },
   { pattern: /detoks|toksin|metal/, href: "/faydalar/detoks", title: "Detoks Etkisi ve Ağır Metal Atılımı" },

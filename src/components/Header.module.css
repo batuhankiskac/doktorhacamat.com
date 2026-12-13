@@ -43,6 +43,7 @@
   font-weight: 400;
   letter-spacing: -0.01em;
   color: var(--color-primary);
+  white-space: nowrap;
 }
 
 .siteName {
@@ -68,6 +69,18 @@
   font-weight: 500;
   color: var(--color-text-light);
   transition: color var(--dur-base) var(--ease-out);
+  white-space: nowrap;
+}
+
+/* Dar masaüstü genişliğinde yedi menü bağlantısı tek satırda kalsın. */
+@media (min-width: 1025px) and (max-width: 1200px) {
+  .nav {
+    gap: 1.25rem;
+  }
+
+  .navLink {
+    font-size: 0.9rem;
+  }
 }
 
 .navLink::after {

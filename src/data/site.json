@@ -59,6 +59,10 @@
       "label": "Faydaları"
     },
     {
+      "href": "/hizmetler",
+      "label": "Hizmetler"
+    },
+    {
       "href": "/#oncessonrasi",
       "label": "Öncesi & Sonrası"
     },
@@ -290,6 +294,10 @@
       {
         "label": "Hakkında",
         "href": "/#nedir"
+      },
+      {
+        "label": "Hizmetler",
+        "href": "/hizmetler"
       },
       {
         "label": "Makaleler",
