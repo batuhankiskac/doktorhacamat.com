@@ -51,6 +51,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-29 | src/components/AnalyticsConsent.module.css | BND | low | The cookie dialog ran off the top of short or strongly zoomed screens, its close button out of reach | fixed | e2e BH-29 |
 | BH-30 | src/components/AnalyticsConsent.tsx | STATE | low | The policy link inside the cookie dialog opened the page with the dialog still over it | fixed | e2e BH-30 |
 | BH-31 | README.md | CONTRACT | low | Production notes left out the public Firebase values the login needs at build time | fixed | documentation |
+| BH-32 | src/app/login/LoginForm.tsx, src/lib/login-error.ts | ERR | low | A connection lost after an accepted password was reported as wrong details | fixed | tests/login-error.test.ts |
+| BH-33 | src/lib/slug.ts | CONTRACT | medium | Side effect of BH-21: a stored slug over 80 characters that ends in a year became valid, which would move a published address | fixed | tests/slug-after-delete.test.ts |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -75,6 +77,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 9 | public pages without JavaScript, by keyboard, at 320 px and with reduced motion; diff read by a fresh reviewer | 5 | 4 | 1 | 1 |
 | 10 | publishing time against page caches (11 minutes live), two admin tabs, double submit, slow backend, random records, image formats, link/redirect/metadata crawl | 0 | 0 | 0 | 0 |
 | 11 | fresh review of the whole code base, print, forced colours, high zoom, dialog navigation, docs | 8 | 6 | 0 | 1 |
+| 12 | regression review of the whole diff, contrast, names, focus and headings on 19 pages at two widths, back navigation, anchors, login errors | 3 | 2 | 1 | 1 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -95,6 +98,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R10: a scheduled article reaches cached lists within five minutes plus one visit, as designed; an address requested before its time keeps answering 404 for the same period.
 - R10: two tabs approving, unscheduling, editing or deleting the same article: the later one gets a clear message and keeps the typed text. Two tabs editing the same article: the last save wins (open question).
 - R11: search title and description missing from the article edit form (already an open question); wording of the anonymous count in the privacy text (open question, legal text).
+- R12: contrast of the pending count badge in the admin menu (3.56:1): a design colour, left alone.
 
 ## Stop
 Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.

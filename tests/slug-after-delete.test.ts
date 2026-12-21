@@ -86,6 +86,12 @@ describe("BH-21 addresses after a delete", () => {
     expect(store.docs.get("b")).toEqual({ title: "Bel", createdAt: day(2) });
   });
 
+  it("does not start accepting a long stored slug that only ends in a year", () => {
+    const slug = `${"a".repeat(70)}-derleme-2026`;
+    const article = { id: "a", title: "Bel", slug, createdAt: day(1).toISOString() };
+    expect(assignSlugs([article]).get("a")).toBe("bel");
+  });
+
   it("holds for every order of titles that look like numbered addresses", () => {
     const titles = ["x", "x", "x 2", "x 2", "x 2 2"];
     const orders = (rest: string[]): string[][] =>

@@ -1,29 +1,12 @@
 "use client";
 
-import { FirebaseError } from "firebase/app";
 import { signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ADMIN_HOME } from "@/data/navigation";
 import { auth } from "@/firebase/config";
+import { authErrorMessage } from "@/lib/login-error";
 import styles from "./page.module.css";
-
-function authErrorMessage(error: unknown): string {
-  const code = error instanceof FirebaseError ? error.code : "";
-  switch (code) {
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found":
-    case "auth/invalid-email":
-      return "E-posta veya şifre hatalı.";
-    case "auth/too-many-requests":
-      return "Çok fazla başarısız deneme yapıldı. Lütfen biraz sonra tekrar deneyin.";
-    case "auth/network-request-failed":
-      return "Bağlantı hatası. İnternet bağlantınızı kontrol edip tekrar deneyin.";
-    default:
-      return "Giriş başarısız. Lütfen bilgilerinizi kontrol edin.";
-  }
-}
 
 async function sessionError(response: Response): Promise<string> {
   try {

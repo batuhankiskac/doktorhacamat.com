@@ -35,8 +35,9 @@ const TURKISH_MAP: Record<string, string> = {
 export function isValidSlug(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    // A collision number may take a stored slug past the title limit.
-    value.replace(/-\d+$/, "").length <= MAX_SLUG_LENGTH &&
+    // A collision number may take a stored slug past the title limit; a longer
+    // number, such as a year, belongs to the text and still counts.
+    value.replace(/-\d{1,2}$/, "").length <= MAX_SLUG_LENGTH &&
     SLUG_PATTERN.test(value)
   );
 }
