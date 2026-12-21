@@ -56,3 +56,14 @@
     backdrop-filter: saturate(1.4) blur(14px);
   }
 }
+
+/* A4 sayfa mobil kırılımdan dardır; sabit çubuk her sayfada metni örterdi. */
+@media print {
+  :global(body) {
+    padding-bottom: 0;
+  }
+
+  .bar {
+    display: none;
+  }
+}

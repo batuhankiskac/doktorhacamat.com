@@ -45,6 +45,12 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-23 | `(site)/makaleler/page.tsx`, `(site)/videolar/page.tsx` | STATE | medium | the prepared HTML showed "loading" instead of the list: nothing without JavaScript, a needless flash with it | fixed | e2e BH-23 |
 | BH-24 | `AnalyticsConsent.tsx` | STATE | low | side effect of BH-15: the 404 page under `/admin` counted staff visits and offered analytics cookies | fixed | e2e BH-24 |
 | BH-25 | `admin/AdminNotice.tsx` | STATE | low | side effect of BH-14: the success message of one article stayed next to the failure of the next | fixed | `admin-notice.test.ts` |
+| BH-26 | src/components/MobileCtaBar.module.css, src/components/AnalyticsConsent.module.css, src/app/(site)/layout.module.css | CONTRACT | medium | Printed pages carried the fixed contact bar, cookie card and skip link on every sheet, over the text | fixed | e2e BH-26 |
+| BH-27 | src/components/admin/AdminNotice.tsx | CONTRACT | low | The approval message appeared thousands of pixels above the pressed button when several long articles were waiting | fixed | browser script against the fake (message at -4029px before, on screen after); no test in the repo, the admin e2e needs credentials |
+| BH-28 | src/components/Header.module.css | CONTRACT | low | The mobile menu button was invisible with forced colours | fixed | e2e BH-28 |
+| BH-29 | src/components/AnalyticsConsent.module.css | BND | low | The cookie dialog ran off the top of short or strongly zoomed screens, its close button out of reach | fixed | e2e BH-29 |
+| BH-30 | src/components/AnalyticsConsent.tsx | STATE | low | The policy link inside the cookie dialog opened the page with the dialog still over it | fixed | e2e BH-30 |
+| BH-31 | README.md | CONTRACT | low | Production notes left out the public Firebase values the login needs at build time | fixed | documentation |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -68,12 +74,13 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 8 | slug stability on delete, random-input checks of the slug, citation, text, schedule and link parsers | 1 | 1 | 0 | 1 |
 | 9 | public pages without JavaScript, by keyboard, at 320 px and with reduced motion; diff read by a fresh reviewer | 5 | 4 | 1 | 1 |
 | 10 | publishing time against page caches (11 minutes live), two admin tabs, double submit, slow backend, random records, image formats, link/redirect/metadata crawl | 0 | 0 | 0 | 0 |
+| 11 | fresh review of the whole code base, print, forced colours, high zoom, dialog navigation, docs | 8 | 6 | 0 | 1 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
 - R2: deleting an article may remove an image shared with its revision: depends on how makale-studio reuses images; open question.
 - R3: approval lock, slot choice around 10:00 and midnight, unschedule guard, slug freeze on first edit: checked live, correct.
-- R3: when an article with a shared slug is deleted, the `-2` article moves to the bare slug and its old address returns 404. Real but rare; a suffix redirect would also catch titles such as `omega-3`, so nothing was changed (open question).
+- R3: when an article with a shared slug is deleted, the `-2` article moves to the bare slug and its old address returns 404. Real but rare; a suffix redirect would also catch titles such as `omega-3`, so nothing was changed (open question). Later confirmed and fixed as BH-21.
 - R3: Firestore outage: cached pages, lists and sitemap keep answering; only an uncached article page returns 500 (not 404), which is right for search engines.
 - R4: raw HTML, `javascript:` links, foreign images and `</script>` in JSON-LD: escaped or dropped as intended.
 - R4: GFM footnotes get English labels (`Footnotes`): screen-reader only, no evidence that articles use footnotes.
@@ -87,6 +94,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R9: until the cookie notice is answered it can cover a focused footer link on a small screen: the notice comes with its own buttons, left as is.
 - R10: a scheduled article reaches cached lists within five minutes plus one visit, as designed; an address requested before its time keeps answering 404 for the same period.
 - R10: two tabs approving, unscheduling, editing or deleting the same article: the later one gets a clear message and keeps the typed text. Two tabs editing the same article: the last save wins (open question).
+- R11: search title and description missing from the article edit form (already an open question); wording of the anonymous count in the privacy text (open question, legal text).
 
 ## Stop
 Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.

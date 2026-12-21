@@ -173,6 +173,14 @@
   transform: rotate(-45deg);
 }
 
+/* Zorunlu renklerde arka plan rengi silinir; çizgiler metin rengiyle kalsın. */
+@media (forced-colors: active) {
+  .hamburger span {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
 /* Mobil menü kırılımı; Header.tsx içindeki DESKTOP_MEDIA_QUERY (1025px) ile eşleşmeli. */
 @media (max-width: 1024px) {
   .header {

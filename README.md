@@ -189,6 +189,9 @@ ekleme-düzenleme-silme ve logout akışı da geçici bir kayıtla çalıştır�
 - Bütün server-only env değerleri (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`,
   `FIREBASE_PRIVATE_KEY_BASE64` veya `FIREBASE_PRIVATE_KEY`,
   `FIREBASE_STORAGE_BUCKET`) hosting panelinde tanımlanmalıdır.
+- `NEXT_PUBLIC_FIREBASE_*` değerleri de build’den önce tanımlı olmalıdır; koda
+  build sırasında yazılırlar. Eksikse admin girişi çalışmaz ve sonradan
+  eklenirse yeniden build gerekir.
 - hCDN bot challenge ayarının Lighthouse ve güvenilir izleme araçlarına `403`
   döndürmediğini doğrulayın.
 - Firestore verisi sunucuda yaklaşık 5 dakika önbelleğe alınır; admin işlemleri

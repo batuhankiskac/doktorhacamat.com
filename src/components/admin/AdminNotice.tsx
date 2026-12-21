@@ -1,17 +1,22 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import styles from "./ApprovalActions.module.css";
 
 const NoticeContext = createContext<(message: string) => void>(() => undefined);
 
 // Success text of an approval action. The article leaves the list as soon as
-// the action succeeds and its card unmounts, so the message lives above the list.
+// the action succeeds and its card unmounts, so the message lives above the list
+// and is scrolled into view: a card is several screens long.
 export function AdminNotice({ children }: { children: React.ReactNode }) {
   const [message, setMessage] = useState("");
+  const messageRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (message) messageRef.current?.scrollIntoView({ block: "center" });
+  }, [message]);
   return (
     <NoticeContext.Provider value={setMessage}>
-      <p className={message ? styles.success : undefined} role="status">
+      <p ref={messageRef} className={message ? styles.success : undefined} role="status">
         {message}
       </p>
       {children}

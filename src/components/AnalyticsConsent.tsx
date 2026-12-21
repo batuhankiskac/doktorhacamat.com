@@ -97,6 +97,13 @@ function ConsentManager() {
     if (target?.isConnected) target.focus();
   }, []);
 
+  // Panel düzende yaşar ve gezinmede kapanmaz. Odak alt bilgideki düğmeye
+  // verilmez; sayfa, okunmak istenen metinden uzağa kayardı.
+  const leaveForPolicy = () => {
+    setShowPreferences(false);
+    returnFocusRef.current = null;
+  };
+
   useEffect(() => {
     const open = () => {
       // Panel zaten açıksa odak geri dönüş öğesi değiştirilmez.
@@ -177,7 +184,7 @@ function ConsentManager() {
       <p id={DESCRIPTION_ID}>
         Site deneyimini ve reklam dönüşümlerini ölçmek için isteğe bağlı analiz
         çerezleri kullanıyoruz. Ayrıntılar ve haklarınız için{" "}
-        <Link href="/gizlilik" prefetch={false}>
+        <Link href="/gizlilik" prefetch={false} onClick={leaveForPolicy}>
           Gizlilik ve Çerez Politikası
         </Link>{" "}
         sayfasını inceleyebilirsiniz.

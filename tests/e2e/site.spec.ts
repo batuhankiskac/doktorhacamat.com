@@ -345,6 +345,63 @@ test("BH-24: yönetim adreslerinin 404 sayfasında sayaç ve çerez bandı çal�
   expect(counted).toBe(0);
 });
 
+test("BH-26: sabit çubuk, çerez bandı ve atlama bağlantısı yazdırılmaz", async ({
+  page,
+}) => {
+  // A4 sayfa mobil kırılımdan dardır.
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.goto("/hizmetler/bel-agrisinda-hacamat");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  const fixed = await page.evaluate(() =>
+    [...document.querySelectorAll("body *")]
+      .filter((element) => {
+        const style = getComputedStyle(element);
+        return style.position === "fixed" && style.visibility !== "hidden" &&
+          element.getClientRects().length > 0;
+      })
+      .map((element) => element.textContent?.trim().slice(0, 30)),
+  );
+  expect(fixed).toEqual([]);
+});
+
+test("BH-28: menü düğmesi zorunlu renklerde görünür", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const [line, header] = await page
+    .locator('button[aria-controls="primary-navigation"] span')
+    .first()
+    .evaluate((span) => [
+      getComputedStyle(span).backgroundColor,
+      getComputedStyle(span.closest("header")!).backgroundColor,
+    ]);
+  expect(line).not.toBe(header);
+});
+
+test("BH-29: çerez paneli kısa ekranda taşmaz", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto("/iletisim");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeAttached();
+  await page.evaluate(() => window.dispatchEvent(new Event("open-consent")));
+  const dialog = page.getByRole("dialog", { name: "Çerez tercihleri" });
+  await expect(dialog).toBeVisible();
+  await expect
+    .poll(async () => (await dialog.boundingBox())!.y)
+    .toBeGreaterThanOrEqual(0);
+});
+
+test("BH-30: çerez panelindeki politika bağlantısı paneli kapatır", async ({
+  page,
+}) => {
+  await page.goto("/iletisim");
+  await page.getByRole("contentinfo").getByRole("button", { name: "Çerez tercihleri" }).click();
+  const dialog = page.getByRole("dialog", { name: "Çerez tercihleri" });
+  await dialog.getByRole("link", { name: /Gizlilik/ }).click();
+  await expect(page).toHaveURL(/\/gizlilik$/);
+  await expect(dialog).toHaveCount(0);
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/iletisim");
   if (isMobile) {
