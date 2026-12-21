@@ -78,6 +78,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 10 | publishing time against page caches (11 minutes live), two admin tabs, double submit, slow backend, random records, image formats, link/redirect/metadata crawl | 0 | 0 | 0 | 0 |
 | 11 | fresh review of the whole code base, print, forced colours, high zoom, dialog navigation, docs | 8 | 6 | 0 | 1 |
 | 12 | regression review of the whole diff, contrast, names, focus and headings on 19 pages at two widths, back navigation, anchors, login errors | 3 | 2 | 1 | 1 |
+| 13 | admin saving with an expired session, no connection, a broken image, unreachable storage and a failing database; unit tests in three other time zones | 0 | 0 | 0 | 0 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -99,6 +100,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R10: two tabs approving, unscheduling, editing or deleting the same article: the later one gets a clear message and keeps the typed text. Two tabs editing the same article: the last save wins (open question).
 - R11: search title and description missing from the article edit form (already an open question); wording of the anonymous count in the privacy text (open question, legal text).
 - R12: contrast of the pending count badge in the admin menu (3.56:1): a design colour, left alone.
+- R13: every failed save keeps the typed text, stores nothing and succeeds on retry.
 
 ## Stop
 Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.
+Round 13 was the last: the planned angles were covered and two of the last four rounds found nothing.
