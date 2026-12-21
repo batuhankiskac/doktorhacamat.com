@@ -13,6 +13,8 @@
 //   (publishAt, else createdAt): the article that went public first keeps the
 //   bare slug, later ones get -2, -3, ... An older-created draft that is
 //   approved later therefore never takes over an already-indexed URL.
+// - Deleting an article stores the numbered slugs that depended on it (see
+//   slugsToKeep), so no other article changes its address.
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MAX_SLUG_LENGTH = 80;
@@ -33,7 +35,8 @@ const TURKISH_MAP: Record<string, string> = {
 export function isValidSlug(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    value.length <= MAX_SLUG_LENGTH &&
+    // A collision number may take a stored slug past the title limit.
+    value.replace(/-\d+$/, "").length <= MAX_SLUG_LENGTH &&
     SLUG_PATTERN.test(value)
   );
 }
@@ -64,15 +67,17 @@ export function baseSlug(article: {
   return slugify(article.title) || article.id.toLowerCase();
 }
 
+type SluggedArticle = {
+  id: string;
+  title: string;
+  slug?: string | null;
+  createdAt: string | null;
+  publishAt?: string | null;
+};
+
 // id -> unique slug for the given articles.
 export function assignSlugs(
-  articles: readonly {
-    id: string;
-    title: string;
-    slug?: string | null;
-    createdAt: string | null;
-    publishAt?: string | null;
-  }[],
+  articles: readonly SluggedArticle[],
 ): Map<string, string> {
   const since = (a: { createdAt: string | null; publishAt?: string | null }) =>
     a.publishAt ?? a.createdAt ?? "\uffff";
@@ -89,4 +94,27 @@ export function assignSlugs(
     result.set(article.id, candidate);
   }
   return result;
+}
+
+// id -> current slug of every article whose address would move once
+// `removedId` is gone. Storing these before the delete keeps them in place.
+export function slugsToKeep(
+  articles: readonly SluggedArticle[],
+  removedId: string,
+): Map<string, string> {
+  const before = assignSlugs(articles);
+  const kept = new Map<string, string>();
+  // A stored slug can push out another article in turn; repeat until none moves.
+  for (;;) {
+    const after = assignSlugs(
+      articles
+        .filter(({ id }) => id !== removedId)
+        .map((article) => ({ ...article, slug: kept.get(article.id) ?? article.slug })),
+    );
+    const moved = [...after.keys()].filter(
+      (id) => !kept.has(id) && after.get(id) !== before.get(id),
+    );
+    if (moved.length === 0) return kept;
+    for (const id of moved) kept.set(id, before.get(id)!);
+  }
 }

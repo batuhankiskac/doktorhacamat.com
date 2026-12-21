@@ -40,6 +40,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-18 | `lib/contact-stats.ts` | BND | low | visitors with Cubot phones were dropped as bots | fixed | `contact-stats.test.ts` |
 | BH-19 | `scripts/seed-content.mjs` | BND | low | a too long YouTube id was cut to 11 characters; a repeated record id silently overwrote the first record | fixed | `seed-script.test.ts` |
 | BH-20 | `data/sister-sites.ts` | BND | low | Turkish lowercasing hid "SIBO" from the topic match (helper unused on this site) | fixed | `sister-sites.test.ts` |
+| BH-21 | `lib/content-admin.ts`, `lib/slug.ts` | STATE | medium | deleting the first of several articles with the same address moved the numbered ones, whose published addresses then returned 404 | fixed | `slug-after-delete.test.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -60,6 +61,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 5 | consent STATE, 404 CONTRACT, motion BND, hero layout, bot filter | 5 | 4 | 1 | 1 |
 | 6 | scripts BND, sister/service/related link helpers BND, public components STATE, counters page | 5 | 2 | 3 | 0 |
 | 7 | full diff of rounds 1-6 (all categories), auth, form, publishing and outage flows repeated in a browser | 0 | 0 | 0 | 0 |
+| 8 | slug stability on delete, random-input checks of the slug, citation, text, schedule and link parsers | 1 | 1 | 0 | 1 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -74,6 +76,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R6: `retry` prop of the error pages: provided by this Next.js version.
 - R6: `/agri/` in `service-links.ts` also matches "çağrı": no article title triggers it, link target would still be a valid page.
 - R6: article cover on `storage.googleapis.com` would not pass the image optimizer: no evidence that any record uses that host for covers.
+- R8: 100,000 random inputs: no lost citation text, broken emoji, taken or past publishing slot, or article address moved by adding or editing another article.
 
 ## Stop
-Stopped after round 7: rounds 6 and 7 brought no confirmed medium-or-higher bug. 20 confirmed, 20 fixed.
+Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.
