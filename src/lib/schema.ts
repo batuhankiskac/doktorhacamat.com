@@ -1,6 +1,7 @@
 import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
 import siteData from "@/data/site.json";
+import { cleanCitation } from "@/lib/markdown-media";
 import { istanbulDayKey } from "@/lib/publish-schedule";
 import { SITE_URL } from "@/lib/site";
 
@@ -120,7 +121,7 @@ export function articleSchema({
         ...(imageUrl ? { image: imageUrl } : {}),
         ...(published ? { datePublished: published } : {}),
         ...(dateModified ? { dateModified } : {}),
-        ...(citations.length > 0 ? { citation: citations } : {}),
+        ...(citations.length > 0 ? { citation: citations.map(cleanCitation) } : {}),
       },
       breadcrumb([
         { name: "Ana Sayfa", path: "" },

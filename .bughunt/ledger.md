@@ -30,6 +30,10 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-08 | `components/admin/VideoFields.tsx` | CONTRACT | low | browser refused addresses without a scheme although the server accepts them | fixed | `admin-forms-hardening.test.tsx` |
 | BH-09 | `lib/schema.ts`, `app/sitemap.ts`, `makaleler/[id]/page.tsx` | CONTRACT | low | scheduled articles reported a modification date (approval) earlier than their publication date | fixed | `publication-dates.test.ts` |
 | BH-10 | `lib/schema.ts` | BND | low | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 in Istanbul showed the previous day | fixed | `publication-dates.test.ts` |
+| BH-11 | `lib/markdown-media.ts`, `lib/schema.ts` | BND | medium | citation addresses in `<...>`, `**...**`, closing quotes or before an ellipsis produced broken links; JSON-LD carried raw Markdown | fixed | `markdown-hardening.test.tsx` |
+| BH-12 | `admin/ArticlePreview.tsx`, `lib/markdown-url.ts` | CONTRACT | low | approval preview dropped `tel:`/`whatsapp:` links that the public page shows | fixed | `markdown-hardening.test.tsx` |
+| BH-13 | `next.config.ts` | CONTRACT | low | the CSP blocked images from a host the Markdown renderer allows | fixed | `markdown-hardening.test.tsx` |
+| BH-14 | `admin/AdminNotice.tsx`, `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | low | approve/reject/unschedule messages (with the publication date) unmounted together with the card and were never seen | fixed | live |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -38,6 +42,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | server action that redirects on a missing session | 8 actions | test enumerates every export of `actions.ts` |
 | `useActionState` over a bare server action | 5 forms | `keepFormOnFailure` |
 | `process.env.X ?? fallback` | 5 | `\|\|` |
+| two lists of allowed image hosts drifting apart | 1 | test compares the CSP with `ALLOWED_IMAGE_HOSTS` |
 
 ## Yield
 | round | targets | findings | confirmed | rejected | medium+ |
@@ -45,6 +50,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 1 | admin auth SEC, session STATE, counter endpoint RES | 4 | 3 | 1 | 2 |
 | 2 | admin forms ERR, content writes BND/ERR, env BND | 6 | 5 | 1 | 1 |
 | 3 | scheduling BND/CONC, slugs STATE, publication dates CONTRACT | 6 | 2 | 4 | 0 |
+| 4 | Markdown/citations BND, media CONTRACT, approval UI STATE | 6 | 4 | 2 | 1 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -52,3 +58,5 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R3: approval lock, slot choice around 10:00 and midnight, unschedule guard, slug freeze on first edit: checked live, correct.
 - R3: when an article with a shared slug is deleted, the `-2` article moves to the bare slug and its old address returns 404. Real but rare; a suffix redirect would also catch titles such as `omega-3`, so nothing was changed (open question).
 - R3: Firestore outage: cached pages, lists and sitemap keep answering; only an uncached article page returns 500 (not 404), which is right for search engines.
+- R4: raw HTML, `javascript:` links, foreign images and `</script>` in JSON-LD: escaped or dropped as intended.
+- R4: GFM footnotes get English labels (`Footnotes`): screen-reader only, no evidence that articles use footnotes.

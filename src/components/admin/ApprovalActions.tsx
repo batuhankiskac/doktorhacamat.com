@@ -7,6 +7,7 @@ import {
   type FormState,
 } from "@/app/admin/actions";
 import { keepFormOnFailure } from "@/lib/form-action";
+import { useNotifiedAction } from "./AdminNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -16,11 +17,11 @@ export function ApprovalActions({ id }: { id: string }) {
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
-  >(keepFormOnFailure<StateWithSuccess>(approveArticleAction), {});
+  >(keepFormOnFailure<StateWithSuccess>(useNotifiedAction(approveArticleAction)), {});
   const [rejectState, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
-  >(keepFormOnFailure<StateWithSuccess>(rejectArticleAction), {});
+  >(keepFormOnFailure<StateWithSuccess>(useNotifiedAction(rejectArticleAction)), {});
   const [rejectOpen, setRejectOpen] = useState(false);
   // onSubmit instead of a form action: React resets action forms afterwards,
   // which would clear the typed note when the server returns an error.
@@ -31,7 +32,6 @@ export function ApprovalActions({ id }: { id: string }) {
   };
   const busy = approving || rejecting;
   const error = approveState.error ?? rejectState.error;
-  const success = approveState.success ?? rejectState.success;
 
   return (
     <div className={styles.actions}>
@@ -84,11 +84,6 @@ export function ApprovalActions({ id }: { id: string }) {
       {error && (
         <p className={styles.error} role="alert">
           {error}
-        </p>
-      )}
-      {success && (
-        <p className={styles.success} role="status">
-          {success}
         </p>
       )}
     </div>

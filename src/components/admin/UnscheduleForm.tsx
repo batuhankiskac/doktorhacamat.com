@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { unscheduleArticleAction, type FormState } from "@/app/admin/actions";
 import { keepFormOnFailure } from "@/lib/form-action";
+import { useNotifiedAction } from "./AdminNotice";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -12,7 +13,7 @@ export function UnscheduleForm({ id }: { id: string }) {
   const [state, formAction, pending] = useActionState<
     StateWithSuccess,
     FormData
-  >(keepFormOnFailure<StateWithSuccess>(unscheduleArticleAction), {});
+  >(keepFormOnFailure<StateWithSuccess>(useNotifiedAction(unscheduleArticleAction)), {});
 
   return (
     <form action={formAction} className={styles.actions}>
@@ -27,11 +28,6 @@ export function UnscheduleForm({ id }: { id: string }) {
       {state.error && (
         <p className={styles.error} role="alert">
           {state.error}
-        </p>
-      )}
-      {state.success && (
-        <p className={styles.success} role="status">
-          {state.success}
         </p>
       )}
     </form>

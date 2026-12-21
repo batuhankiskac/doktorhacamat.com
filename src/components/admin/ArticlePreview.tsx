@@ -8,6 +8,7 @@ import {
   cleanCitation,
   EXTERNAL_LINK,
 } from "@/lib/markdown-media";
+import { urlTransform } from "@/lib/markdown-url";
 import type { Article } from "@/types/content";
 import styles from "./ArticlePreview.module.css";
 
@@ -37,6 +38,7 @@ export function ArticlePreview({ article }: { article: Article }) {
       <div className={styles.prose}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
+          urlTransform={urlTransform}
           components={{
             h1: ({ node, ...props }) => {
               void node;

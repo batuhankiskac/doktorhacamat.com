@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminNotice } from "@/components/admin/AdminNotice";
 import ApprovalActions from "@/components/admin/ApprovalActions";
 import ArticlePreview from "@/components/admin/ArticlePreview";
 import ArticleTabs from "@/components/admin/ArticleTabs";
@@ -19,26 +20,28 @@ export default async function PendingArticlesPage() {
       <ArticleTabs active="pending" pendingCount={pendingCount ?? articles.length} />
       <section className={styles.container}>
         <h1 className={styles.title}>Onay bekleyenler</h1>
-        {articles.length === 0 ? (
-          <p className={styles.empty}>Onay bekleyen makale yok.</p>
-        ) : (
-          <div className={styles.list}>
-            {articles.map((article) => (
-              <article key={article.id} className={styles.card}>
-                <ArticlePreview article={article} />
-                <div className={styles.footer}>
-                  <ApprovalActions id={article.id} />
-                  <Link
-                    href={`/admin/makaleler/duzenle/${article.id}`}
-                    className={styles.edit}
-                  >
-                    Düzenle
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+        <AdminNotice>
+          {articles.length === 0 ? (
+            <p className={styles.empty}>Onay bekleyen makale yok.</p>
+          ) : (
+            <div className={styles.list}>
+              {articles.map((article) => (
+                <article key={article.id} className={styles.card}>
+                  <ArticlePreview article={article} />
+                  <div className={styles.footer}>
+                    <ApprovalActions id={article.id} />
+                    <Link
+                      href={`/admin/makaleler/duzenle/${article.id}`}
+                      className={styles.edit}
+                    >
+                      Düzenle
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </AdminNotice>
       </section>
     </>
   );
