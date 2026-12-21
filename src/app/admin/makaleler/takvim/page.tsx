@@ -1,10 +1,13 @@
 import ArticleTabs from "@/components/admin/ArticleTabs";
 import UnscheduleForm from "@/components/admin/UnscheduleForm";
+import { requireAdmin } from "@/lib/auth";
 import { countPending, listScheduledArticles } from "@/lib/content-admin-read";
 import { formatDateTime } from "@/lib/format";
 import styles from "./takvim.module.css";
 
 export default async function ScheduleAdminPage() {
+  // Layouts are not re-rendered for every request, so each page checks the session.
+  await requireAdmin();
   const [articles, pendingCount] = await Promise.all([
     listScheduledArticles(),
     countPending().catch(() => 0),

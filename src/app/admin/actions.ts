@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
+import { getAdminSession } from "@/lib/auth";
 import {
   approveArticle,
   rejectArticle,
@@ -21,28 +21,46 @@ import {
 
 export type { FormState };
 
-export async function createArticle(_state: FormState, formData: FormData) {
-  await requireAdmin();
+// Every action checks the session itself. A missing or expired session returns
+// a form error instead of redirecting: a redirect would discard the text typed
+// into the form.
+const SESSION_EXPIRED: FormState = {
+  error:
+    "Oturumunuz sona ermiş olabilir. Bu sayfayı kapatmadan yeni bir sekmede giriş yapın, sonra buradan tekrar deneyin.",
+};
+
+export async function createArticle(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   return saveContent(articleCollection, null, formData);
 }
 
-export async function updateArticle(id: string, _state: FormState, formData: FormData) {
-  await requireAdmin();
+export async function updateArticle(
+  id: string,
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   return saveContent(articleCollection, id, formData);
 }
 
 export async function deleteArticle(id: string): Promise<FormState> {
-  await requireAdmin();
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   return deleteContent(articleCollection, id);
 }
 
-export async function createVideo(_state: FormState, formData: FormData) {
-  await requireAdmin();
+export async function createVideo(
+  _state: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   return saveContent(videoCollection, null, formData);
 }
 
 export async function deleteVideo(id: string): Promise<FormState> {
-  await requireAdmin();
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   return deleteContent(videoCollection, id);
 }
 
@@ -62,7 +80,7 @@ export async function approveArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   try {
     const { publishAt } = await approveArticle(formId(formData));
     updateTag("articles");
@@ -78,7 +96,7 @@ export async function rejectArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   try {
     const note = formData.get("note");
     await rejectArticle(formId(formData), typeof note === "string" ? note : "");
@@ -93,7 +111,7 @@ export async function unscheduleArticleAction(
   _state: ApprovalState,
   formData: FormData,
 ): Promise<ApprovalState> {
-  await requireAdmin();
+  if (!(await getAdminSession())) return SESSION_EXPIRED;
   try {
     await unscheduleArticle(formId(formData));
     updateTag("articles");
