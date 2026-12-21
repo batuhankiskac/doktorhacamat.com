@@ -31,13 +31,12 @@ test("public içerik sayfaları yükleniyor metnine bağımlı değil", async ({
   }
 });
 
-test("kaldırılan rotalar 404 döner ve eski html adresleri ana sayfaya yönlenir", async ({
+test("kaldırılan rotalar ve eski html adresleri ana sayfaya yönlenir", async ({
   request,
 }) => {
-  for (const path of ["/hakkinda"]) {
-    const response = await request.get(path);
-    expect(response.status(), path).toBe(404);
-  }
+  const removed = await request.get("/hakkinda", { maxRedirects: 0 });
+  expect(removed.status()).toBe(308);
+  expect(removed.headers().location).toBe("/");
   const articles = await request.get("/makaleler", { maxRedirects: 0 });
   expect(articles.status()).toBe(200);
   const redirect = await request.get("/index.html", { maxRedirects: 0 });
@@ -217,6 +216,82 @@ test("kabul edilene kadar GTM betiği eklenmez, kabulden sonra eklenir", async (
   await expect(gtmScript).toHaveCount(1);
 });
 
+test("BH-15: eşleşmeyen adresin 404 sayfasında çerez tercihi ve sayaç çalışır", async ({
+  page,
+}) => {
+  const landing = page.waitForRequest("**/api/olcum");
+  const response = await page.goto("/olmayan-sayfa");
+  expect(response?.status()).toBe(404);
+  await landing;
+  const defaults = await page.evaluate(
+    () =>
+      (window.dataLayer ?? []).filter(
+        (entry) => (entry as ArrayLike<unknown>)[1] === "default",
+      ).length,
+  );
+  expect(defaults).toBe(1);
+  await page.getByRole("button", { name: "Çerez tercihleri" }).click();
+  await expect(page.getByRole("dialog", { name: "Çerez tercihleri" })).toBeVisible();
+});
+
+test("BH-16: başka sekmede verilen onay GTM'den önce iletilir", async ({
+  context,
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto("/iletisim");
+  await other.getByRole("button", { name: "Kabul Et" }).click();
+  await expect(
+    page.locator('script[src*="googletagmanager.com/gtm.js"]'),
+  ).toHaveCount(1);
+  const order = await page.evaluate(() =>
+    (window.dataLayer ?? []).map(
+      (entry) =>
+        (entry as { event?: string }).event ?? (entry as ArrayLike<unknown>)[1],
+    ),
+  );
+  expect(order.indexOf("update")).toBeGreaterThan(-1);
+  expect(order.indexOf("update")).toBeLessThan(order.indexOf("gtm.js"));
+});
+
+const hiddenReveals = (page: Page) =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll("[data-reveal]")].filter(
+        (element) => Number(getComputedStyle(element).opacity) === 0,
+      ).length,
+  );
+
+test("BH-17: ekrana girmemiş bölümler yazdırılırken boş çıkmaz", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect.poll(() => hiddenReveals(page)).toBeGreaterThan(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+  expect(await hiddenReveals(page)).toBe(0);
+});
+
+test("BH-17: ekrandan çok daha uzun bir öğe ekrana girince görünür", async ({
+  page,
+}) => {
+  await page.goto("/gizlilik");
+  await expect.poll(() => hiddenReveals(page)).toBeGreaterThan(0);
+  // Gözlemci, sonradan eklenen öğeleri de izler.
+  await page.evaluate(() => {
+    const tall = document.createElement("div");
+    tall.id = "tall";
+    tall.dataset.reveal = "";
+    tall.style.height = `${window.innerHeight * 12}px`;
+    document.body.append(tall);
+  });
+  const tall = page.locator("#tall");
+  await expect(tall).toHaveCSS("opacity", "0");
+  await tall.evaluate((element) => element.scrollIntoView({ behavior: "instant" }));
+  await expect(tall).toHaveCSS("opacity", "1");
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/iletisim");
   if (isMobile) {
@@ -312,7 +387,13 @@ test("admin login, makale CRUD ve logout akışı", async ({ page }, testInfo) =
   await expect(page).toHaveURL(/\/admin\/makaleler$/);
 
   const adminMenu = page.getByRole("navigation", { name: "Admin menüsü" });
-  await expect(adminMenu.getByRole("link")).toHaveText(["Makaleler", "Videolar"]);
+  // Makaleler bağlantısı onay bekleyen sayısını da içerebilir.
+  await expect(adminMenu.getByRole("link")).toHaveText([
+    /^Makaleler\d*$/,
+    "Onay bekleyenler",
+    "Videolar",
+    "Ölçüm",
+  ]);
 
   try {
     await page.getByRole("link", { name: "Yeni Makale Ekle" }).click();

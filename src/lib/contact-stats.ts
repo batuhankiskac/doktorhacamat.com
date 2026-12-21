@@ -23,7 +23,8 @@ export interface ContactEventPayload {
 
 export const MAX_BODY_BYTES = 1024;
 const MAX_PATH_LENGTH = 200;
-const BOT_PATTERN = /bot|crawl|spider|headless|lighthouse/i;
+// "Cubot" bir telefon markasıdır, bot değildir.
+const BOT_PATTERN = /(?<!\bcu)bot|crawl|spider|headless|lighthouse/i;
 const ADS_PARAMS = ["gclid", "gbraid", "wbraid", "gad_source", "gad_campaignid"];
 const SEARCH_HOST = /(^|\.)(google|bing|yandex|duckduckgo|yahoo|ecosia)\./i;
 const SOCIAL_HOST =
