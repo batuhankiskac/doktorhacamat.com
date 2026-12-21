@@ -67,6 +67,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 7 | full diff of rounds 1-6 (all categories), auth, form, publishing and outage flows repeated in a browser | 0 | 0 | 0 | 0 |
 | 8 | slug stability on delete, random-input checks of the slug, citation, text, schedule and link parsers | 1 | 1 | 0 | 1 |
 | 9 | public pages without JavaScript, by keyboard, at 320 px and with reduced motion; diff read by a fresh reviewer | 5 | 4 | 1 | 1 |
+| 10 | publishing time against page caches (11 minutes live), two admin tabs, double submit, slow backend, random records, image formats, link/redirect/metadata crawl | 0 | 0 | 0 | 0 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -84,6 +85,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R8: 100,000 random inputs: no lost citation text, broken emoji, taken or past publishing slot, or article address moved by adding or editing another article.
 - R9: headings, labels, ids, image texts, horizontal overflow and hydration at 320 px on 12 pages: no defect. The mobile menu needs JavaScript; the footer has the same links.
 - R9: until the cookie notice is answered it can cover a focused footer link on a small screen: the notice comes with its own buttons, left as is.
+- R10: a scheduled article reaches cached lists within five minutes plus one visit, as designed; an address requested before its time keeps answering 404 for the same period.
+- R10: two tabs approving, unscheduling, editing or deleting the same article: the later one gets a clear message and keeps the typed text. Two tabs editing the same article: the last save wins (open question).
 
 ## Stop
 Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.
