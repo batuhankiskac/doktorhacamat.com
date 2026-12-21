@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import {
   approveArticleAction,
   rejectArticleAction,
   type FormState,
 } from "@/app/admin/actions";
+import { keepFormOnFailure } from "@/lib/form-action";
 import SubmitButton from "./SubmitButton";
 import styles from "./ApprovalActions.module.css";
 
@@ -15,12 +16,19 @@ export function ApprovalActions({ id }: { id: string }) {
   const [approveState, approveForm, approving] = useActionState<
     StateWithSuccess,
     FormData
-  >(approveArticleAction, {});
+  >(keepFormOnFailure<StateWithSuccess>(approveArticleAction), {});
   const [rejectState, rejectForm, rejecting] = useActionState<
     StateWithSuccess,
     FormData
-  >(rejectArticleAction, {});
+  >(keepFormOnFailure<StateWithSuccess>(rejectArticleAction), {});
   const [rejectOpen, setRejectOpen] = useState(false);
+  // onSubmit instead of a form action: React resets action forms afterwards,
+  // which would clear the typed note when the server returns an error.
+  const handleReject = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => rejectForm(formData));
+  };
   const busy = approving || rejecting;
   const error = approveState.error ?? rejectState.error;
   const success = approveState.success ?? rejectState.success;
@@ -51,7 +59,7 @@ export function ApprovalActions({ id }: { id: string }) {
       </div>
 
       {rejectOpen && (
-        <form action={rejectForm} className={styles.rejectForm}>
+        <form onSubmit={handleReject} className={styles.rejectForm}>
           <input type="hidden" name="id" value={id} />
           <label htmlFor={`note-${id}`}>Red notu (isteğe bağlı)</label>
           <textarea

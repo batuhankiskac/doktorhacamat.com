@@ -114,17 +114,18 @@ export async function deleteImage(
 ): Promise<void> {
   const storage = getAdminStorage();
   if (!storage) return;
-  const bucket = storage.bucket();
 
-  let targetPath = imagePath || null;
-  if (!targetPath && imageUrl) {
-    // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
-    const ref = parseDownloadUrl(imageUrl);
-    if (ref && ref.bucket === bucket.name) targetPath = ref.path;
-  }
-  if (!targetPath) return;
-
+  // The record itself is already changed when this runs, so nothing here may
+  // throw; storage.bucket() does when no bucket is configured.
   try {
+    const bucket = storage.bucket();
+    let targetPath = imagePath || null;
+    if (!targetPath && imageUrl) {
+      // Yalnız projenin kendi bucket'ındaki dosyalar silinir.
+      const ref = parseDownloadUrl(imageUrl);
+      if (ref && ref.bucket === bucket.name) targetPath = ref.path;
+    }
+    if (!targetPath) return;
     await bucket.file(targetPath).delete({ ignoreNotFound: true });
   } catch (error) {
     console.error("Eski görsel silinemedi:", error);
