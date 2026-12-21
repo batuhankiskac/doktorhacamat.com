@@ -54,3 +54,15 @@ export function effectivePublishedAt(a: {
 }): string | null {
   return a.publishAt ?? a.createdAt;
 }
+
+// Approval sets updatedAt days before publishAt, so a scheduled article would
+// claim to be modified before it was published. Never earlier than publication.
+export function effectiveModifiedAt(a: {
+  publishAt?: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}): string | null {
+  const published = effectivePublishedAt(a);
+  if (!a.updatedAt || !published) return a.updatedAt ?? published;
+  return a.updatedAt > published ? a.updatedAt : published;
+}

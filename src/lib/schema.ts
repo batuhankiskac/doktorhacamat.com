@@ -1,6 +1,7 @@
 import bioData from "@/data/bio.json";
 import contactData from "@/data/contact.json";
 import siteData from "@/data/site.json";
+import { istanbulDayKey } from "@/lib/publish-schedule";
 import { SITE_URL } from "@/lib/site";
 
 // Yapılandırılmış veri düğümleri sabit @id'lerle birbirine bağlanır; makale
@@ -90,6 +91,9 @@ export function articleSchema({
   const url = `${SITE_URL}${path}`;
   const modified = updatedAt ?? createdAt;
   const published = publishedAt ?? createdAt;
+  // A scheduled article is last edited (approved) before it is published.
+  const dateModified =
+    modified && published && modified < published ? published : modified;
 
   return {
     "@context": "https://schema.org",
@@ -102,7 +106,7 @@ export function articleSchema({
         description,
         inLanguage: "tr-TR",
         reviewedBy: PHYSICIAN,
-        ...(modified ? { lastReviewed: modified.slice(0, 10) } : {}),
+        ...(modified ? { lastReviewed: istanbulDayKey(new Date(modified)) } : {}),
         ...(imageUrl ? { primaryImageOfPage: imageUrl } : {}),
       },
       {
@@ -115,7 +119,7 @@ export function articleSchema({
         inLanguage: "tr-TR",
         ...(imageUrl ? { image: imageUrl } : {}),
         ...(published ? { datePublished: published } : {}),
-        ...(modified ? { dateModified: modified } : {}),
+        ...(dateModified ? { dateModified } : {}),
         ...(citations.length > 0 ? { citation: citations } : {}),
       },
       breadcrumb([

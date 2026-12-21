@@ -28,6 +28,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-06 | `lib/uploads.ts` | ERR | low | `deleteImage` could throw without a bucket, so a completed delete was reported as failed | fixed | `admin-forms-hardening.test.tsx` |
 | BH-07 | `lib/firebase-admin.ts`, `next.config.ts`, `scripts/*.mjs` | BND | low | empty env values (as in `env-example.txt`) blocked the public fallback | fixed | `admin-forms-hardening.test.tsx` |
 | BH-08 | `components/admin/VideoFields.tsx` | CONTRACT | low | browser refused addresses without a scheme although the server accepts them | fixed | `admin-forms-hardening.test.tsx` |
+| BH-09 | `lib/schema.ts`, `app/sitemap.ts`, `makaleler/[id]/page.tsx` | CONTRACT | low | scheduled articles reported a modification date (approval) earlier than their publication date | fixed | `publication-dates.test.ts` |
+| BH-10 | `lib/schema.ts` | BND | low | `lastReviewed` used the UTC day; edits between 00:00 and 03:00 in Istanbul showed the previous day | fixed | `publication-dates.test.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -42,7 +44,11 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 |---|---|---|---|---|---|
 | 1 | admin auth SEC, session STATE, counter endpoint RES | 4 | 3 | 1 | 2 |
 | 2 | admin forms ERR, content writes BND/ERR, env BND | 6 | 5 | 1 | 1 |
+| 3 | scheduling BND/CONC, slugs STATE, publication dates CONTRACT | 6 | 2 | 4 | 0 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
 - R2: deleting an article may remove an image shared with its revision: depends on how makale-studio reuses images; open question.
+- R3: approval lock, slot choice around 10:00 and midnight, unschedule guard, slug freeze on first edit: checked live, correct.
+- R3: when an article with a shared slug is deleted, the `-2` article moves to the bare slug and its old address returns 404. Real but rare; a suffix redirect would also catch titles such as `omega-3`, so nothing was changed (open question).
+- R3: Firestore outage: cached pages, lists and sitemap keep answering; only an uncached article page returns 500 (not 404), which is right for search engines.
