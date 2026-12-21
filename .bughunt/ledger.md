@@ -34,6 +34,12 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-12 | `admin/ArticlePreview.tsx`, `lib/markdown-url.ts` | CONTRACT | low | approval preview dropped `tel:`/`whatsapp:` links that the public page shows | fixed | `markdown-hardening.test.tsx` |
 | BH-13 | `next.config.ts` | CONTRACT | low | the CSP blocked images from a host the Markdown renderer allows | fixed | `markdown-hardening.test.tsx` |
 | BH-14 | `admin/AdminNotice.tsx`, `ApprovalActions.tsx`, `UnscheduleForm.tsx` | STATE | low | approve/reject/unschedule messages (with the publication date) unmounted together with the card and were never seen | fixed | live |
+| BH-15 | `app/not-found.tsx` | CONTRACT | medium | 404 page of unmatched addresses: the cookie preferences button did nothing, contact clicks and the landing were not counted, no skip link | fixed | e2e BH-15 |
+| BH-16 | `AnalyticsConsent.tsx` | CONC | low | consent accepted in another tab loaded GTM before the consent update was written | fixed | e2e BH-16 |
+| BH-17 | `motion/MotionObserver.tsx` | BND | low | sections not scrolled to yet printed blank; an element more than about nine screens tall (long reference list) never became visible | fixed | e2e BH-17 (2 tests) |
+| BH-18 | `lib/contact-stats.ts` | BND | low | visitors with Cubot phones were dropped as bots | fixed | `contact-stats.test.ts` |
+| BH-19 | `scripts/seed-content.mjs` | BND | low | a too long YouTube id was cut to 11 characters; a repeated record id silently overwrote the first record | fixed | `seed-script.test.ts` |
+| BH-20 | `data/sister-sites.ts` | BND | low | Turkish lowercasing hid "SIBO" from the topic match (helper unused on this site) | fixed | `sister-sites.test.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -51,6 +57,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 2 | admin forms ERR, content writes BND/ERR, env BND | 6 | 5 | 1 | 1 |
 | 3 | scheduling BND/CONC, slugs STATE, publication dates CONTRACT | 6 | 2 | 4 | 0 |
 | 4 | Markdown/citations BND, media CONTRACT, approval UI STATE | 6 | 4 | 2 | 1 |
+| 5 | consent STATE, 404 CONTRACT, motion BND, hero layout, bot filter | 5 | 4 | 1 | 1 |
+| 6 | scripts BND, sister/service/related link helpers BND, public components STATE, counters page | 5 | 2 | 3 | 0 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -60,3 +68,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R3: Firestore outage: cached pages, lists and sitemap keep answering; only an uncached article page returns 500 (not 404), which is right for search engines.
 - R4: raw HTML, `javascript:` links, foreign images and `</script>` in JSON-LD: escaped or dropped as intended.
 - R4: GFM footnotes get English labels (`Footnotes`): screen-reader only, no evidence that articles use footnotes.
+- R5: hero clipping or horizontal overflow at 9 screen sizes, reduced motion, mobile hero animation, menu to section links: checked in a browser, correct.
+- R5: stale e2e expectations (`/hakkinda` redirect, admin menu entries) were updated. The admin CRUD e2e test needs credentials and was skipped.
+- R6: `retry` prop of the error pages: provided by this Next.js version.
+- R6: `/agri/` in `service-links.ts` also matches "çağrı": no article title triggers it, link target would still be a valid page.
+- R6: article cover on `storage.googleapis.com` would not pass the image optimizer: no evidence that any record uses that host for covers.

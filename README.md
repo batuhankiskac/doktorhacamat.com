@@ -29,6 +29,7 @@ Faydalar sayfaları eski statik sitenin sabit içeriğidir; repoda
 | `/` | Ana sayfa (`src/data/site.json` içindeki `home.sections`, `#nedir`, `#faydalar`, `#oncessonrasi` çapaları) |
 | `/faydalar` | Hacamatın faydaları listesi — sabit içerik, `src/data/faydalar.json` |
 | `/faydalar/[id]` | Fayda detayı (`agri`, `bagisiklik`, `detoks`, `enerji`, `stres`); diğer kimlikler 404 |
+| `/hizmetler`, `/hizmetler/[slug]` | Hizmet listesi ve detayları — sabit içerik, `src/data/services` |
 | `/makaleler` | Makale listesi — Firestore `articles` |
 | `/makaleler/[id]` | Makale detayı — Firestore `articles` |
 | `/videolar` | Videolar — Firestore `videos` |
@@ -39,7 +40,7 @@ Faydalar sayfaları eski statik sitenin sabit içeriğidir; repoda
 Eski adresler `next.config.ts` içinde kalıcı (301) yönlendirilir: `*.html`
 adresleri (`site.json` → `redirects`) ve `/hakkinda` (→ `/`).
 
-Hizmetler bu sitede yoktur; `/hizmetler` sayfası ve admin bölümü kaldırılmıştır.
+Hizmet sayfaları sabit içeriktir (`src/data/services`); admin panelinden düzenlenmez.
 
 ## Admin paneli
 
