@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -70,7 +71,13 @@ function subscribe(listener: () => void) {
   };
 }
 
+// Kök 404 sayfası /admin altındaki adreslerde de gösterilir; yönetici
+// ziyaretleri sayılmaz ve orada GTM yüklenmez.
 export default function AnalyticsConsent() {
+  return usePathname().startsWith("/admin") ? null : <ConsentManager />;
+}
+
+function ConsentManager() {
   const consent = useSyncExternalStore<ConsentState | "unknown">(
     subscribe,
     readConsent,

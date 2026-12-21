@@ -292,6 +292,59 @@ test("BH-17: ekrandan çok daha uzun bir öğe ekrana girince görünür", async
   await expect(tall).toHaveCSS("opacity", "1");
 });
 
+test("BH-22: klavye odağı mobil iletişim çubuğunun arkasında kalmaz", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Çubuk yalnız mobilde görünür.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/faydalar");
+  await page.evaluate(() => localStorage.setItem("analytics-consent", "rejected"));
+  await page.reload();
+  const covered: string[] = [];
+  for (let step = 0; step < 40; step++) {
+    await page.keyboard.press("Tab");
+    const hidden = await page.evaluate(() => {
+      const active = document.activeElement;
+      if (!active?.closest("footer")) return null;
+      const box = active.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + 4, box.top + box.height / 2);
+      return top && (active.contains(top) || top.contains(active))
+        ? null
+        : active.textContent;
+    });
+    if (hidden) covered.push(hidden);
+  }
+  expect(covered).toEqual([]);
+});
+
+test("BH-23: liste sayfalarının HTML'i içerik yerine yükleniyor metni göndermez", async ({
+  request,
+}) => {
+  for (const path of ["/makaleler", "/videolar"]) {
+    const html = await (await request.get(path)).text();
+    expect(html.includes("İçerik hazırlanıyor"), path).toBe(false);
+  }
+});
+
+test("BH-24: yönetim adreslerinin 404 sayfasında sayaç ve çerez bandı çalışmaz", async ({
+  context,
+  page,
+}) => {
+  await context.addCookies([
+    { name: "admin_session", value: "sahte-session", domain: "127.0.0.1", path: "/" },
+  ]);
+  let counted = 0;
+  page.on("request", (request) => {
+    if (request.url().includes("/api/olcum")) counted++;
+  });
+  const response = await page.goto("/admin/olmayan-sayfa", { waitUntil: "networkidle" });
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Sayfa bulunamadı" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Kabul Et" })).toHaveCount(0);
+  expect(counted).toBe(0);
+});
+
 test("aktif sayfa bağlantısı işaretlenir", async ({ page, isMobile }) => {
   await page.goto("/iletisim");
   if (isMobile) {

@@ -26,6 +26,9 @@ export function useNotifiedAction(
 ) {
   const notify = useContext(NoticeContext);
   return async (state: NoticeState, formData: FormData) => {
+    // A failed request never gets past the call below; do not leave the message
+    // of the previous article standing next to its error.
+    notify("");
     const result = await action(state, formData);
     notify(result.success ?? "");
     return result;

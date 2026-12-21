@@ -41,6 +41,10 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | BH-19 | `scripts/seed-content.mjs` | BND | low | a too long YouTube id was cut to 11 characters; a repeated record id silently overwrote the first record | fixed | `seed-script.test.ts` |
 | BH-20 | `data/sister-sites.ts` | BND | low | Turkish lowercasing hid "SIBO" from the topic match (helper unused on this site) | fixed | `sister-sites.test.ts` |
 | BH-21 | `lib/content-admin.ts`, `lib/slug.ts` | STATE | medium | deleting the first of several articles with the same address moved the numbered ones, whose published addresses then returned 404 | fixed | `slug-after-delete.test.ts` |
+| BH-22 | `MobileCtaBar.module.css` | CONTRACT | low | a link reached with the keyboard could stay hidden behind the fixed contact bar on small screens | fixed | e2e BH-22 |
+| BH-23 | `(site)/makaleler/page.tsx`, `(site)/videolar/page.tsx` | STATE | medium | the prepared HTML showed "loading" instead of the list: nothing without JavaScript, a needless flash with it | fixed | e2e BH-23 |
+| BH-24 | `AnalyticsConsent.tsx` | STATE | low | side effect of BH-15: the 404 page under `/admin` counted staff visits and offered analytics cookies | fixed | e2e BH-24 |
+| BH-25 | `admin/AdminNotice.tsx` | STATE | low | side effect of BH-14: the success message of one article stayed next to the failure of the next | fixed | `admin-notice.test.ts` |
 
 ## Eliminated bug classes
 | pattern | instances fixed | guard |
@@ -62,6 +66,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 6 | scripts BND, sister/service/related link helpers BND, public components STATE, counters page | 5 | 2 | 3 | 0 |
 | 7 | full diff of rounds 1-6 (all categories), auth, form, publishing and outage flows repeated in a browser | 0 | 0 | 0 | 0 |
 | 8 | slug stability on delete, random-input checks of the slug, citation, text, schedule and link parsers | 1 | 1 | 0 | 1 |
+| 9 | public pages without JavaScript, by keyboard, at 320 px and with reduced motion; diff read by a fresh reviewer | 5 | 4 | 1 | 1 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -77,6 +82,8 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R6: `/agri/` in `service-links.ts` also matches "çağrı": no article title triggers it, link target would still be a valid page.
 - R6: article cover on `storage.googleapis.com` would not pass the image optimizer: no evidence that any record uses that host for covers.
 - R8: 100,000 random inputs: no lost citation text, broken emoji, taken or past publishing slot, or article address moved by adding or editing another article.
+- R9: headings, labels, ids, image texts, horizontal overflow and hydration at 320 px on 12 pages: no defect. The mobile menu needs JavaScript; the footer has the same links.
+- R9: until the cookie notice is answered it can cover a focused footer link on a small screen: the notice comes with its own buttons, left as is.
 
 ## Stop
 Rounds 1-7 ended by the stop rule; from round 8 on the hunt was extended by time.
