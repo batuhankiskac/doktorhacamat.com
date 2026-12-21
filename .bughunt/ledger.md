@@ -59,6 +59,7 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 | 4 | Markdown/citations BND, media CONTRACT, approval UI STATE | 6 | 4 | 2 | 1 |
 | 5 | consent STATE, 404 CONTRACT, motion BND, hero layout, bot filter | 5 | 4 | 1 | 1 |
 | 6 | scripts BND, sister/service/related link helpers BND, public components STATE, counters page | 5 | 2 | 3 | 0 |
+| 7 | full diff of rounds 1-6 (all categories), auth, form, publishing and outage flows repeated in a browser | 0 | 0 | 0 | 0 |
 
 ## Rejected
 - R1: `500` for malformed percent-encoding in dynamic routes: raised by Next.js before app code runs.
@@ -73,3 +74,6 @@ Baseline 2026-12-21: lint, typecheck, 400 tests and build green; `npm audit` 0.
 - R6: `retry` prop of the error pages: provided by this Next.js version.
 - R6: `/agri/` in `service-links.ts` also matches "çağrı": no article title triggers it, link target would still be a valid page.
 - R6: article cover on `storage.googleapis.com` would not pass the image optimizer: no evidence that any record uses that host for covers.
+
+## Stop
+Stopped after round 7: rounds 6 and 7 brought no confirmed medium-or-higher bug. 20 confirmed, 20 fixed.
