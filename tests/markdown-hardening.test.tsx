@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
-import nextConfig from "../next.config";
+import { loadNextConfig } from "./load-next-config";
 import ArticlePreview from "@/components/admin/ArticlePreview";
 import ContentDetail from "@/components/ContentDetail";
 import {
@@ -68,6 +68,7 @@ describe("BH-12 admin preview", () => {
 
 describe("BH-13 content security policy", () => {
   it("allows every host that article images may use", async () => {
+    const nextConfig = await loadNextConfig();
     const headers = (await nextConfig.headers!()).flatMap((rule) => rule.headers);
     const csp = headers.find((header) => header.key === "Content-Security-Policy")!.value;
     const imgSrc = csp.split("; ").find((part) => part.startsWith("img-src "))!.split(" ");
