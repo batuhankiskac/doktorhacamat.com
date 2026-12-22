@@ -28,6 +28,18 @@ describe("POST /api/olcum", () => {
     expect(recordContactEvent).toHaveBeenCalledWith(event);
   });
 
+  it("accepts a page view and the entry page of a click, and still the old payload", async () => {
+    const view = { event: "view", source: "direct", path: "/makaleler/a" };
+    await post(JSON.stringify(view));
+    expect(recordContactEvent).toHaveBeenLastCalledWith(view);
+    const click = { event: "phone", source: "organic", path: "/iletisim", entry: "/makaleler/a" };
+    await post(JSON.stringify(click));
+    expect(recordContactEvent).toHaveBeenLastCalledWith(click);
+    const old = { event: "landing", source: "organic", path: "/" };
+    await post(JSON.stringify(old));
+    expect(recordContactEvent).toHaveBeenLastCalledWith(old);
+  });
+
   it("BH-03 stops reading once the byte limit is passed", async () => {
     let pulled = 0;
     const body = new ReadableStream({
