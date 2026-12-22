@@ -62,16 +62,29 @@ export default function MotionObserver() {
       });
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          observer.unobserve(entry.target);
-          reveal(entry.target as HTMLElement);
-        }
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
-    );
+    const onIntersect: IntersectionObserverCallback = (entries, source) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        source.unobserve(entry.target);
+        // Bu arada yazdırma için açılmış öğe yeniden canlandırılmaz.
+        if (hidden.has(entry.target)) reveal(entry.target as HTMLElement);
+      }
+    };
+    const rootMargin = "0px 0px -8% 0px";
+    const observer = new IntersectionObserver(onIntersect, {
+      rootMargin,
+      threshold: 0.1,
+    });
+    // Ekrandan uzun öğenin (ör. uzun kaynakça) %10'u ekrana hiç sığmayabilir;
+    // bu öğeler görünür görünmez açılır, yoksa sonsuza dek gizli kalırdı.
+    const tallObserver = new IntersectionObserver(onIntersect, { rootMargin });
+
+    // Yazdırılan sayfada ekrana girmemiş öğeler boş çıkmasın.
+    const showAll = () => {
+      hidden.forEach((animation) => animation.cancel());
+      hidden.clear();
+    };
+    window.addEventListener("beforeprint", showAll);
 
     const register = (element: HTMLElement) => {
       if (seen.has(element)) return;
@@ -86,7 +99,8 @@ export default function MotionObserver() {
         element,
         element.animate([holdFrame(element)], { duration: 0, fill: "forwards" }),
       );
-      observer.observe(element);
+      const target = rect.height > window.innerHeight ? tallObserver : observer;
+      target.observe(element);
     };
 
     const scan = (root: ParentNode) =>
@@ -106,8 +120,10 @@ export default function MotionObserver() {
 
     return () => {
       observer.disconnect();
+      tallObserver.disconnect();
       mutations.disconnect();
-      hidden.forEach((animation) => animation.cancel());
+      window.removeEventListener("beforeprint", showAll);
+      showAll();
     };
   }, [pathname]);
 

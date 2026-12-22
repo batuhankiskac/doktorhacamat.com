@@ -73,6 +73,9 @@ describe("yardımcılar", () => {
     expect(isBotUserAgent("Googlebot/2.1")).toBe(true);
     expect(isBotUserAgent("Chrome-Lighthouse")).toBe(true);
     expect(isBotUserAgent("Mozilla/5.0 iPhone")).toBe(false);
+    // BH-18: "Cubot" is a phone brand.
+    expect(isBotUserAgent("Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9)")).toBe(false);
+    expect(isBotUserAgent("bot")).toBe(true);
   });
   it("yol anahtarı nokta ve eğik çizgi içermez", () => {
     expect(encodePathKey("/a.b/c")).not.toMatch(/[./]/);

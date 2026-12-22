@@ -37,6 +37,11 @@
     padding-bottom: var(--mobile-bar-h);
   }
 
+  /* Klavye odağı alan bağlantı çubuğun arkasında kalmasın. */
+  :global(html) {
+    scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
   .bar {
     position: fixed;
     inset: auto 0 0;
@@ -49,5 +54,16 @@
     border-top: 1px solid var(--color-line);
     background: rgb(var(--color-bg-rgb) / 88%);
     backdrop-filter: saturate(1.4) blur(14px);
+  }
+}
+
+/* A4 sayfa mobil kırılımdan dardır; sabit çubuk her sayfada metni örterdi. */
+@media print {
+  :global(body) {
+    padding-bottom: 0;
+  }
+
+  .bar {
+    display: none;
   }
 }

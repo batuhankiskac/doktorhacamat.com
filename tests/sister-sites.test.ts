@@ -12,6 +12,8 @@ describe("sister sites", () => {
     const others = OTHER_SITES.map((s) => s.href);
     for (const [title, host] of [
       ["SİBO (İNCE BAĞIRSAKTA AŞIRI BAKTERİ ÇOĞALMASI) TANI VE YÖNETİMİ", "https://siboklinik.com"],
+      // BH-20: Turkish lowercasing turns "SIBO" into "sıbo".
+      ["SIBO NEFES TESTİ", "https://siboklinik.com"],
       ["OZON TEDAVİSİ (OZONTERAPİ)", "https://ozonmerkezi.com"],
       ["KUPA TEDAVİSİ (HACAMAT)", "https://doktorhacamat.com"],
     ] as const) {

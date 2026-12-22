@@ -29,6 +29,7 @@ Faydalar sayfaları eski statik sitenin sabit içeriğidir; repoda
 | `/` | Ana sayfa (`src/data/site.json` içindeki `home.sections`, `#nedir`, `#faydalar`, `#oncessonrasi` çapaları) |
 | `/faydalar` | Hacamatın faydaları listesi — sabit içerik, `src/data/faydalar.json` |
 | `/faydalar/[id]` | Fayda detayı (`agri`, `bagisiklik`, `detoks`, `enerji`, `stres`); diğer kimlikler 404 |
+| `/hizmetler`, `/hizmetler/[slug]` | Hizmet listesi ve detayları — sabit içerik, `src/data/services` |
 | `/makaleler` | Makale listesi — Firestore `articles` |
 | `/makaleler/[id]` | Makale detayı — Firestore `articles` |
 | `/videolar` | Videolar — Firestore `videos` |
@@ -39,7 +40,7 @@ Faydalar sayfaları eski statik sitenin sabit içeriğidir; repoda
 Eski adresler `next.config.ts` içinde kalıcı (301) yönlendirilir: `*.html`
 adresleri (`site.json` → `redirects`) ve `/hakkinda` (→ `/`).
 
-Hizmetler bu sitede yoktur; `/hizmetler` sayfası ve admin bölümü kaldırılmıştır.
+Hizmet sayfaları sabit içeriktir (`src/data/services`); admin panelinden düzenlenmez.
 
 ## Admin paneli
 
@@ -188,6 +189,9 @@ ekleme-düzenleme-silme ve logout akışı da geçici bir kayıtla çalıştır�
 - Bütün server-only env değerleri (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`,
   `FIREBASE_PRIVATE_KEY_BASE64` veya `FIREBASE_PRIVATE_KEY`,
   `FIREBASE_STORAGE_BUCKET`) hosting panelinde tanımlanmalıdır.
+- `NEXT_PUBLIC_FIREBASE_*` değerleri de build’den önce tanımlı olmalıdır; koda
+  build sırasında yazılırlar. Eksikse admin girişi çalışmaz ve sonradan
+  eklenirse yeniden build gerekir.
 - hCDN bot challenge ayarının Lighthouse ve güvenilir izleme araçlarına `403`
   döndürmediğini doğrulayın.
 - Firestore verisi sunucuda yaklaşık 5 dakika önbelleğe alınır; admin işlemleri

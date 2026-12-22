@@ -38,7 +38,7 @@ function parsePrivateKey(env) {
 
 function readCredentials() {
   const projectId =
-    process.env.FIREBASE_PROJECT_ID ?? process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   const privateKey = parsePrivateKey(process.env);
   if (!projectId || !clientEmail || !privateKey) return null;
@@ -63,7 +63,7 @@ function youtubeIdOf(item) {
   const raw = typeof item.youtubeId === "string" ? item.youtubeId.trim() : "";
   if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
   const url = typeof item.url === "string" ? item.url : "";
-  const match = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  const match = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/);
   if (match) return match[1];
   throw new Error(`videos/${item.id}: geçerli bir YouTube kimliği yok.`);
 }
@@ -108,10 +108,16 @@ function assertId(collection, id) {
 
 function buildPlan(content) {
   const plan = [];
+  const seen = new Set();
   for (const collection of COLLECTIONS) {
     const items = Array.isArray(content[collection]) ? content[collection] : [];
     for (const item of items) {
       const id = assertId(collection, item.id);
+      // Aynı kimlik ikinci kez gelirse önceki kaydın üzerine sessizce yazılırdı.
+      if (seen.has(`${collection}/${id}`)) {
+        throw new Error(`${collection}/${id}: kimlik birden fazla kayıtta kullanılmış.`);
+      }
+      seen.add(`${collection}/${id}`);
       plan.push({ collection, id, data: documentFor(collection, { ...item, id }) });
     }
   }

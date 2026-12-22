@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import ArrowIcon from "@/components/ArrowIcon";
 import { formatDate } from "@/lib/format";
@@ -12,6 +12,7 @@ import {
   EXTERNAL_LINK,
   sitePath,
 } from "@/lib/markdown-media";
+import { urlTransform } from "@/lib/markdown-url";
 import { sisterLinks } from "@/lib/sister-links";
 import { jsonLd } from "@/lib/schema";
 import buttonStyles from "@/styles/button.module.css";
@@ -41,12 +42,6 @@ interface ContentDetailProps {
   // Makale gövdesinde kardeş sitelerin konusu geçtiği yerde o siteye bağlanır.
   linkSisters?: boolean;
 }
-
-// react-markdown'ın varsayılan temizliği korunur; ek olarak tel: ve whatsapp:
-// bağlantılarına izin verilir (varsayılan olarak ayıklanırlar).
-const CONTACT_PROTOCOL = /^(tel|whatsapp):/i;
-const urlTransform = (url: string) =>
-  CONTACT_PROTOCOL.test(url) ? url : defaultUrlTransform(url);
 
 export default function ContentDetail({
   backHref,

@@ -1,6 +1,5 @@
-import { type CSSProperties, Suspense } from "react";
+import type { CSSProperties } from "react";
 import ArticleCard from "@/components/ArticleCard";
-import LoadingState from "@/components/LoadingState";
 import PublicContentList from "@/components/PublicContentList";
 import site from "@/data/site.json";
 import { getArticles } from "@/lib/content";
@@ -33,15 +32,14 @@ export default function ArticlesPage() {
         </p>
       </header>
       <div className={styles.body}>
-        <Suspense fallback={<LoadingState />}>
-          <PublicContentList
-            load={getArticles}
-            emptyText="Henüz yayınlanmış bir makale bulunmuyor."
-            renderItem={(article, index) => (
-              <ArticleCard article={article} index={index} />
-            )}
-          />
-        </Suspense>
+        {/* Suspense yok: hazır sayfa HTML'i listeyi değil yükleniyor metnini gösterirdi. */}
+        <PublicContentList
+          load={getArticles}
+          emptyText="Henüz yayınlanmış bir makale bulunmuyor."
+          renderItem={(article, index) => (
+            <ArticleCard article={article} index={index} />
+          )}
+        />
       </div>
     </main>
   );

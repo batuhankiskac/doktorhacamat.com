@@ -1,8 +1,8 @@
-// URL sonundaki noktalama işaretleri bağlantıya dahil edilmez. Dengeli parantez
+// URL sonundaki noktalama ve kapanış işaretleri bağlantıya dahil edilmez. Dengeli parantez
 // grupları (ör. wiki/Foo_(bar)) URL'nin parçası sayılır; dengesiz kapanış
 // parantezi ise cümleye aittir: "(bkz. https://x.com/a)".
 const URL_PATTERN =
-  /(https?:\/\/(?:[^\s()]|\([^\s()]*\))*(?:[^\s.,;:!?)\]}'"(]|\([^\s()]*\)))/g;
+  /(https?:\/\/(?:[^\s()]|\([^\s()]*\))*(?:[^\s.,;:!?)\]}'"(<>*”’»…]|\([^\s()]*\)))/g;
 
 export const EXTERNAL_LINK = /^https?:\/\//i;
 
@@ -52,7 +52,14 @@ export function allowedImageSrc(src: string | undefined): string | null {
 export function cleanCitation(value: string): string {
   const unlisted = value
     .replace(/^\s*\d{1,3}[.)]\s+/, "")
-    .replace(/^\s*[-*+]\s+/, "");
+    .replace(/^\s*[-*+]\s+/, "")
+    // Markdown around an address: <url>, **url** and [text](url).
+    .replace(/<(https?:\/\/[^\s<>]+)>/gi, "$1")
+    .replace(/(\*{1,3})(https?:\/\/[^\s*]+)\1/gi, "$2")
+    .replace(
+      /\[([^\][]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/gi,
+      "$1 ($2)",
+    );
   return citationParts(unlisted)
     .map((part) => (EXTERNAL_LINK.test(part) ? part : stripEmphasis(part)))
     .join("")

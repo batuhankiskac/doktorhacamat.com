@@ -37,12 +37,34 @@ function isSameOrigin(request: NextRequest): boolean {
   return hosts.some((h) => norm(h) === norm(source));
 }
 
+// Reads at most `limit` bytes; a larger body is dropped without buffering it.
+async function readLimited(
+  request: NextRequest,
+  limit: number,
+): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function POST(request: NextRequest) {
   try {
     if (!isSameOrigin(request)) return noContent();
     if (isBotUserAgent(request.headers.get("user-agent"))) return noContent();
-    const text = await request.text();
-    if (text.length > MAX_BODY_BYTES) return noContent();
+    const text = await readLimited(request, MAX_BODY_BYTES);
+    if (text === null) return noContent();
     const payload = validatePayload(JSON.parse(text));
     if (!payload) return noContent();
     await recordContactEvent(payload);

@@ -54,6 +54,12 @@ function assertWithinLimit(name: string, value: string, maxLength: number) {
   }
 }
 
+// Browsers submit textarea line breaks as CRLF, but maxLength counts them as one
+// character; normalizing keeps the limits equal and stores plain "\n".
+export function normalizeNewlines(value: string): string {
+  return value.replace(/\r\n?/g, "\n");
+}
+
 export function requiredText(
   formData: FormData,
   name: string,
@@ -63,7 +69,7 @@ export function requiredText(
   if (typeof value !== "string" || !value.trim()) {
     throw new FormError(`${fieldLabel(name)} alanı zorunludur.`);
   }
-  const trimmed = value.trim();
+  const trimmed = normalizeNewlines(value).trim();
   assertWithinLimit(name, trimmed, maxLength);
   return trimmed;
 }
@@ -77,7 +83,7 @@ export function optionalLines(
   const value = formData.get(name);
   if (typeof value !== "string") return [];
   const lines = value
-    .split("\n")
+    .split(/\r\n?|\n/)
     .map((line) => line.trim())
     .filter(Boolean);
   assertWithinLimit(name, lines.join("\n"), maxLength);

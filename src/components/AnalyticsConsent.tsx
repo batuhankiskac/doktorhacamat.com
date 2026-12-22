@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -51,15 +52,32 @@ function writeConsent(value: Exclude<ConsentState, null>) {
 }
 
 function subscribe(listener: () => void) {
+  // Başka sekmede verilen tercih önce bu sekmenin dataLayer'ına yazılır;
+  // dinleyici GTM'i yükleyebileceği için ondan sonra çağrılır.
+  const handleStorage = (event: StorageEvent) => {
+    if (
+      event.key === CONSENT_STORAGE_KEY &&
+      (event.newValue === "accepted" || event.newValue === "rejected")
+    ) {
+      updateConsent(event.newValue);
+    }
+    listener();
+  };
   listeners.add(listener);
-  window.addEventListener("storage", listener);
+  window.addEventListener("storage", handleStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", listener);
+    window.removeEventListener("storage", handleStorage);
   };
 }
 
+// Kök 404 sayfası /admin altındaki adreslerde de gösterilir; yönetici
+// ziyaretleri sayılmaz ve orada GTM yüklenmez.
 export default function AnalyticsConsent() {
+  return usePathname().startsWith("/admin") ? null : <ConsentManager />;
+}
+
+function ConsentManager() {
   const consent = useSyncExternalStore<ConsentState | "unknown">(
     subscribe,
     readConsent,
@@ -78,6 +96,13 @@ export default function AnalyticsConsent() {
     returnFocusRef.current = null;
     if (target?.isConnected) target.focus();
   }, []);
+
+  // Panel düzende yaşar ve gezinmede kapanmaz. Odak alt bilgideki düğmeye
+  // verilmez; sayfa, okunmak istenen metinden uzağa kayardı.
+  const leaveForPolicy = () => {
+    setShowPreferences(false);
+    returnFocusRef.current = null;
+  };
 
   useEffect(() => {
     const open = () => {
@@ -135,20 +160,6 @@ export default function AnalyticsConsent() {
     if (consent === "accepted") loadGtm();
   }, [consent]);
 
-  // Başka sekmede verilen tercih bu sekmedeki GTM'e de iletilir.
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (
-        event.key === CONSENT_STORAGE_KEY &&
-        (event.newValue === "accepted" || event.newValue === "rejected")
-      ) {
-        updateConsent(event.newValue);
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
-
   const choose = (value: Exclude<ConsentState, null>) => {
     updateConsent(value);
     writeConsent(value);
@@ -173,7 +184,7 @@ export default function AnalyticsConsent() {
       <p id={DESCRIPTION_ID}>
         Site deneyimini ve reklam dönüşümlerini ölçmek için isteğe bağlı analiz
         çerezleri kullanıyoruz. Ayrıntılar ve haklarınız için{" "}
-        <Link href="/gizlilik" prefetch={false}>
+        <Link href="/gizlilik" prefetch={false} onClick={leaveForPolicy}>
           Gizlilik ve Çerez Politikası
         </Link>{" "}
         sayfasını inceleyebilirsiniz.

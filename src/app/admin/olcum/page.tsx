@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { readContactSummary } from "@/lib/contact-stats-server";
 import {
   contactRate,
@@ -67,6 +68,8 @@ const HEAD = (
 );
 
 export default async function MeasurementPage() {
+  // Layouts are not re-rendered for every request, so each page checks the session.
+  await requireAdmin();
   let summary: ContactSummary | null = null;
   try {
     summary = await readContactSummary(30);
