@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
+  others: vi.fn(async (): Promise<object[]> => []),
   getAdminDb: vi.fn(),
   uploadImage: vi.fn(),
   deleteImage: vi.fn(),
@@ -52,7 +53,15 @@ const docRef = { id: "doc-1" };
 // doc(id) mevcut belge referansını, doc() ise yeni belge için set() içeren nesneyi döner.
 const docFn = (id?: string) => (id ? docRef : { set: mocks.set });
 const db = {
-  collection: vi.fn((): { doc: typeof docFn } => ({ doc: docFn })),
+  collection: vi.fn(() => ({
+    doc: docFn,
+    // The documents left in the collection, read before an image is deleted.
+    select: () => ({
+      get: async () => ({
+        docs: (await mocks.others()).map((data: object) => ({ data: () => data })),
+      }),
+    }),
+  })),
   runTransaction: vi.fn(async (work: (tx: typeof mocks.tx) => unknown) =>
     work(mocks.tx),
   ),
@@ -78,6 +87,7 @@ function png(name = "foto.png") {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.others.mockResolvedValue([]);
   mocks.getAdminDb.mockReturnValue(db);
   mocks.set.mockReset();
   mocks.tx.get.mockResolvedValue({ exists: true, data: () => ({}) });
@@ -287,6 +297,61 @@ describe("saveContent (güncelleme)", () => {
     expect(result.error).toBeTruthy();
     expect(mocks.tx.update).not.toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
+  });
+});
+
+// A revised article can reuse the cover of the rejected one.
+describe("images shared by two documents", () => {
+  const url = (token: string) =>
+    `https://firebasestorage.googleapis.com/v0/b/b/o/articles%2Fa.webp?alt=media&token=${token}`;
+  const remove = async () => {
+    mocks.tx.get.mockResolvedValue({ exists: true, data: () => ({ imageUrl: url("1") }) });
+    return deleteContent(videoCollection, "doc-1");
+  };
+
+  it.each([
+    ["the same address", { imageUrl: url("1") }],
+    ["another token", { imageUrl: url("2") }],
+    ["the legacy field", { image: url("1") }],
+    ["the stored path", { imageUrl: "https://img/x", imagePath: "articles/a.webp" }],
+  ])("keeps a file that another document uses by %s", async (_name, other) => {
+    mocks.others.mockResolvedValue([{ title: "no image" }, other]);
+    expect(await remove()).toEqual({});
+    expect(mocks.tx.delete).toHaveBeenCalled();
+    expect(mocks.deleteImage).not.toHaveBeenCalled();
+  });
+
+  it("keeps a replaced cover that another article uses", async () => {
+    mocks.tx.get.mockResolvedValue({ exists: true, data: () => ({ imageUrl: url("1") }) });
+    mocks.uploadImage.mockResolvedValue({ imageUrl: url("n"), imagePath: "articles/n.webp" });
+    mocks.others.mockResolvedValue([{ imageUrl: url("1") }]);
+    await expect(
+      saveContent(articleCollection, "doc-1", form(articleFields, png())),
+    ).rejects.toThrow("NEXT_REDIRECT");
+    expect(mocks.deleteImage).not.toHaveBeenCalled();
+  });
+
+  it("deletes a file nobody else uses", async () => {
+    mocks.others.mockResolvedValue([{ imageUrl: url("1").replace("a.webp", "b.webp") }]);
+    await remove();
+    expect(mocks.deleteImage).toHaveBeenCalledWith(url("1"), null);
+  });
+
+  it("keeps a new cover when the save went through although it reported an error", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    mocks.uploadImage.mockResolvedValue({ imageUrl: url("n"), imagePath: "articles/n.webp" });
+    mocks.set.mockRejectedValue(new Error("deadline exceeded"));
+    mocks.others.mockResolvedValue([{ imageUrl: url("n"), imagePath: "articles/n.webp" }]);
+    const result = await saveContent(articleCollection, null, form(articleFields, png()));
+    expect(result.error).toBeTruthy();
+    expect(mocks.deleteImage).not.toHaveBeenCalled();
+  });
+
+  it("keeps the file when the other documents cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    mocks.others.mockRejectedValue(new Error("unavailable"));
+    expect(await remove()).toEqual({});
+    expect(mocks.deleteImage).not.toHaveBeenCalled();
   });
 });
 
