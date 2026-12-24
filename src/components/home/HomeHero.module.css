@@ -170,7 +170,10 @@
 .chipValue {
   font-size: var(--step-0);
   font-variant-numeric: tabular-nums;
-  text-wrap: balance;
+}
+
+.hoursPart {
+  display: inline-block;
 }
 
 /* Dar ekranda içerik portrenin hemen altından başlar. */

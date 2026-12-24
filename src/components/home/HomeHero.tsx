@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
@@ -110,8 +110,13 @@ export default function HomeHero({
           <div className={styles.chip} data-enter="fade" style={enterDelay(4)}>
             <span className={styles.chipLabel}>Çalışma saatleri</span>
             <span className={styles.chipValue}>
-              {/* A range such as "09:30 - 19:00" stays on one line. */}
-              {workingHours.replaceAll(" - ", "\u00a0-\u00a0")}
+              {/* Wraps between the day groups, not inside "09:30 - 19:00". */}
+              {workingHours.split(/(?<=,) /).map((part, index) => (
+                <Fragment key={part}>
+                  {index > 0 && " "}
+                  <span className={styles.hoursPart}>{part}</span>
+                </Fragment>
+              ))}
             </span>
           </div>
         ) : null}
