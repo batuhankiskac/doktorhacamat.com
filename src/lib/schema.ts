@@ -9,14 +9,22 @@ import { SITE_URL } from "@/lib/site";
 // düğümleri klinik kaydına bu kimlikle başvurur.
 export const CLINIC_ID = `${SITE_URL}/#clinic`;
 
-// Muayenehane saatleri: görünen "Pazartesi - Cumartesi: 09:00 - 18:00" metniyle
+// Muayenehane saatleri: görünen "Pazartesi - Cuma: 09:30 - 19:00, Cumartesi: 10:00 - 16:00" metniyle
 // (contact.json workingHours) aynıdır.
-export const OPENING_HOURS = {
-  "@type": "OpeningHoursSpecification",
-  dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  opens: "09:00",
-  closes: "18:00",
-};
+export const OPENING_HOURS = [
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+    opens: "09:30",
+    closes: "19:00",
+  },
+  {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Saturday"],
+    opens: "10:00",
+    closes: "16:00",
+  },
+];
 
 // Klinik kaydı: işletme adı, adres, telefon ve sosyal hesaplar site.json /
 // contact.json dosyalarından gelir. Hekim, klinikte çalışan kişi olarak eklenir.

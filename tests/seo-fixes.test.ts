@@ -164,7 +164,10 @@ describe("articleSchema / jsonLd", () => {
   });
 
   it("klinik kaydı çalışma saatlerini ve harita bağlantısını içerir", () => {
-    expect(clinicSchema.openingHoursSpecification.dayOfWeek).toHaveLength(6);
+    const [weekdays, saturday] = clinicSchema.openingHoursSpecification;
+    expect(weekdays).toMatchObject({ opens: "09:30", closes: "19:00" });
+    expect(weekdays.dayOfWeek).toHaveLength(5);
+    expect(saturday).toMatchObject({ dayOfWeek: ["Saturday"], opens: "10:00", closes: "16:00" });
     expect(clinicSchema.hasMap).toMatch(/^https:\/\/www\.google\.com\/maps/);
   });
 
