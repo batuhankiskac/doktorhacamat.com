@@ -109,7 +109,10 @@ export default function HomeHero({
         {workingHours ? (
           <div className={styles.chip} data-enter="fade" style={enterDelay(4)}>
             <span className={styles.chipLabel}>Çalışma saatleri</span>
-            <span className={styles.chipValue}>{workingHours}</span>
+            <span className={styles.chipValue}>
+              {/* A range such as "09:30 - 19:00" stays on one line. */}
+              {workingHours.replaceAll(" - ", "\u00a0-\u00a0")}
+            </span>
           </div>
         ) : null}
       </div>
