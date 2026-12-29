@@ -129,7 +129,7 @@ export default function Header() {
           aria-label="Ana menü"
           className={`${styles.nav} ${isMenuOpen ? styles.open : ""}`}
         >
-          {/* Header CTA'sı (Randevu Al) logo ve alt bilgiyle aynı rotayı tekrarlar; prefetch kapalı. */}
+          {/* Prefetch is off on every link: it multiplies requests when traffic bursts. */}
           {navigationLinks.map((link, index) => {
             const isCta = link.href === contactHref;
             return (
@@ -137,7 +137,7 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 className={isCta ? styles.ctaButton : styles.navLink}
-                prefetch={isCta ? false : undefined}
+                prefetch={false}
                 aria-current={
                   isActivePath(pathname, link.href) ? "page" : undefined
                 }
