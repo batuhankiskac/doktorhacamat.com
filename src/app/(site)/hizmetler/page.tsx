@@ -56,6 +56,7 @@ export default function ServicesPage() {
               style={{ "--i": index % 3 } as CSSProperties}
             >
               <Link
+                prefetch={false}
                 href={servicePath(service.slug)}
                 className={cardStyles.card}
               >

@@ -32,6 +32,7 @@ export default function ArticleCard({
       style={{ "--i": index % 3 } as CSSProperties}
     >
       <Link
+        prefetch={false}
         href={`${basePath}/${basePath === "/makaleler" ? article.slug || article.id : article.id}`}
         className={styles.anchor}
         aria-label={`${article.title} makalesini oku`}

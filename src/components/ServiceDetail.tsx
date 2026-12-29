@@ -48,6 +48,7 @@ export default function ServiceDetail({
         <div className={`${styles.top} ${local.single}`}>
           <header className={styles.header}>
             <Link
+              prefetch={false}
               href="/hizmetler"
               className={styles.backLink}
               data-enter
@@ -126,7 +127,7 @@ export default function ServiceDetail({
               <ul className={styles.relatedList}>
                 {relatedServices.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href}>{item.title}</Link>
+                    <Link prefetch={false} href={item.href}>{item.title}</Link>
                   </li>
                 ))}
               </ul>
@@ -141,7 +142,7 @@ export default function ServiceDetail({
               <ul className={styles.relatedList}>
                 {relatedArticles.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href}>{item.title}</Link>
+                    <Link prefetch={false} href={item.href}>{item.title}</Link>
                   </li>
                 ))}
               </ul>
@@ -157,7 +158,7 @@ export default function ServiceDetail({
           </section>
 
           <footer className={styles.end}>
-            <Link href="/hizmetler" className={buttonStyles.link}>
+            <Link prefetch={false} href="/hizmetler" className={buttonStyles.link}>
               Tüm hizmetler
               <ArrowIcon className={buttonStyles.icon} />
             </Link>

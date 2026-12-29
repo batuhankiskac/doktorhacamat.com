@@ -96,7 +96,7 @@ export default function HomeHero({
               <span className="sr-only"> (yeni sekmede açılır)</span>
             </a>
             {section.ctas.map((cta) => (
-              <Link key={cta.href} href={cta.href} className={styles.textCta}>
+              <Link prefetch={false} key={cta.href} href={cta.href} className={styles.textCta}>
                 {cta.label}
                 <ArrowIcon className={buttonStyles.icon} />
               </Link>
